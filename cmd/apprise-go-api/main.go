@@ -37,9 +37,6 @@ type config struct {
 	schemes    map[string]schemeClass
 	allow      []netip.Prefix
 	maxTargets int
-	smtp       *smtpConfig // from APPRISE_SMTP_FILE when set, else APPRISE_SMTP_*
-	smtpSource string      // file, env or none
-	smtpFile   string
 }
 
 func loadConfig(getenv func(string) string) (config, error) {
@@ -72,20 +69,6 @@ func loadConfig(getenv func(string) string) (config, error) {
 		}
 		c.maxTargets = n
 	}
-	if c.smtpFile = getenv("APPRISE_SMTP_FILE"); c.smtpFile != "" {
-		if getenv("APPRISE_SMTP_HOST") != "" {
-			return c, errors.New("set APPRISE_SMTP_FILE or APPRISE_SMTP_*, not both")
-		}
-		if c.smtp, err = loadSMTPFile(c.smtpFile); err != nil {
-			return c, fmt.Errorf("APPRISE_SMTP_FILE: %w", err)
-		}
-		c.smtpSource = "file"
-	} else {
-		if c.smtp, err = loadSMTP(getenv); err != nil {
-			return c, err
-		}
-		c.smtpSource = "env"
-	}
 	return c, nil
 }
 
@@ -109,18 +92,11 @@ func main() {
 	}
 	slog.Info("starting", "version", version, "listen", cfg.listen, "apprise_go", appriseGoVersion, "apprise", appriseVersion,
 		"schemes", len(cfg.schemes), "socket_schemes", strings.Join(socket, ","),
-		"allow_cidrs", len(cfg.allow), "smtp", cfg.smtp.configured(), "smtp_source", cfg.smtpSource)
+		"allow_cidrs", len(cfg.allow))
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	s := newServer(cfg)
-	hup := make(chan os.Signal, 1)
-	signal.Notify(hup, syscall.SIGHUP)
-	go func() {
-		for range hup {
-			s.reload()
-		}
-	}()
 
 	srv := &http.Server{
 		Addr:              cfg.listen,
@@ -153,20 +129,14 @@ type server struct {
 	// package state, swapped in and out around the send, so two at once could
 	// run under each other's timeouts. Notification volume makes this cheap.
 	send sync.Mutex
-	// mail is the SMTP server in use, replaced on SIGHUP.
-	mail mailHolder
 	// deliver is apprise.Send, replaceable in tests.
 	deliver func(url, body string, opts ...apprise.Option) error
-	// sendOAuth2 sends to an XOAUTH2 server, which apprise-go cannot.
-	sendOAuth2 func(c *smtpConfig, to, subject, body, format string) error
 }
 
 func newServer(cfg config) *server {
-	s := &server{cfg: cfg, sendOAuth2: sendOAuth2, deliver: func(u, body string, opts ...apprise.Option) error {
+	return &server{cfg: cfg, deliver: func(u, body string, opts ...apprise.Option) error {
 		return apprise.Send([]string{u}, body, opts...)
 	}}
-	s.mail.set(cfg.smtp, cfg.smtpSource)
-	return s
 }
 
 func (s *server) routes() http.Handler {
@@ -178,9 +148,6 @@ func (s *server) routes() http.Handler {
 	mux.Handle("GET /schemes", s.auth(http.HandlerFunc(s.handleSchemes)))
 	mux.Handle("POST /notify", s.auth(http.HandlerFunc(s.handleNotify)))
 	mux.Handle("POST /webhook", s.auth(http.HandlerFunc(s.handleWebhook)))
-	mux.Handle("GET /email", s.auth(http.HandlerFunc(s.handleEmailSettings)))
-	mux.Handle("POST /email", s.auth(http.HandlerFunc(s.handleEmail)))
-	mux.Handle("POST /email/check", s.auth(http.HandlerFunc(s.handleEmailCheck)))
 	return mux
 }
 

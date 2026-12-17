@@ -41,6 +41,9 @@ type MailtoTarget struct {
 	headers      map[string]string
 	notifyFormat string
 	verifyTLS    bool
+	// oauth2 authenticates with SASL XOAUTH2, the password being the
+	// bearer token (?auth=oauth2), where plain authentication is the default.
+	oauth2 bool
 
 	// location renders the Date header, which is the only place ?tz= is
 	// observable: upstream passes its timezone through to the message and
@@ -133,6 +136,15 @@ func NewMailtoTarget(target *ParsedURL) (*MailtoTarget, error) {
 		format = "html"
 	}
 
+	var oauth2 bool
+	switch strings.ToLower(strings.TrimSpace(target.Query["auth"])) {
+	case "", "plain":
+	case "oauth2", "xoauth2":
+		oauth2 = true
+	default:
+		return nil, fmt.Errorf("invalid auth: use plain or oauth2")
+	}
+
 	verifyTLS := true
 	if rawVerify := strings.TrimSpace(target.Query["verify"]); rawVerify != "" {
 		verifyTLS = parseBool(rawVerify, true)
@@ -161,6 +173,7 @@ func NewMailtoTarget(target *ParsedURL) (*MailtoTarget, error) {
 		headers:      headers,
 		notifyFormat: format,
 		verifyTLS:    verifyTLS,
+		oauth2:       oauth2,
 		inline:       parseBoolWithDefault(target.Query["inline"], false),
 		location:     parseTimezone(target.Query["tz"]),
 	}, nil
@@ -325,7 +338,10 @@ func (m *MailtoTarget) authenticate(client *smtp.Client) (*smtp.Client, error) {
 		return client, nil
 	}
 
-	auth := smtp.PlainAuth("", m.user, m.password, m.smtpHost)
+	var auth smtp.Auth = smtp.PlainAuth("", m.user, m.password, m.smtpHost)
+	if m.oauth2 {
+		auth = xoauth2{user: m.user, token: m.password}
+	}
 	if err := client.Auth(auth); err != nil {
 		_ = client.Close()
 		return nil, err

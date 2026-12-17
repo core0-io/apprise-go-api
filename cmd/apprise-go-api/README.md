@@ -2,8 +2,8 @@
 
 A stateless HTTP API over this repository's apprise-go, the Go port of
 [Apprise](https://github.com/caronc/apprise). POST Apprise URLs and a message
-and it is delivered to each; it can also send email through one SMTP server
-the operator configures, and post pre-rendered webhooks.
+and it is delivered to each; it can also post pre-rendered webhooks. It keeps
+no state: every destination arrives with the request.
 
 Image: `ghcr.io/core0-io/apprise-go-api` -- one static binary on
 `cgr.dev/chainguard/static` (~19 MB, ~7 MB compressed). No shell, no libc, no
@@ -56,51 +56,15 @@ format title-and-body would flatten:
 followed. 200 delivered, 422 a 4xx retrying cannot fix, 502 retryable (5xx,
 408, 429, refused address, no answer), so the caller owns retry policy.
 
-### Email through the operator's SMTP server
+### Email
 
-`POST /email` (Bearer) -- callers name recipients and never hold SMTP
-credentials:
-
-```json
-{"to": ["ops@example.com"], "subject": "Disk almost full", "body": "<p>…</p>", "format": "html"}
-```
-
-Each recipient gets their own message. Recipients must be bare addresses (no
-names, commas or spaces, which apprise-go would split into more recipients);
-the subject must be one line. 503 when no server is configured.
-
-The server comes from the environment (`APPRISE_SMTP_*`) or from a file
-(`APPRISE_SMTP_FILE`), not both. The file is read at startup and again on
-**SIGHUP**, so the server can change without a restart; whatever writes the
-file owns the setting (an operator, a mounted secret, an orchestrator's
-template, such as a Nomad template with `change_mode = "signal"`). It is one
-JSON object:
-
-```json
-{"host": "smtp.example.com", "port": 587, "username": "relay", "password": "…",
- "from": "Alerts <alerts@example.com>", "mode": "starttls", "verify": true, "auth": "plain"}
-```
-
-Every field but `host` and `from` is optional; `port` and `verify` may be
-strings, as a template rendering every field alike produces. A missing file,
-or one without a host, means no server. A reload that fails (unreadable,
-invalid) keeps the server already loaded and logs why.
-
-`POST /email/check` (Bearer) validates a server in the file's shape without
-using or keeping it, so a writer can refuse a bad one before writing: 200 with
-the server as it would be used (defaults filled in, no password), or 400 with
-the reason.
-
-**OAuth2 servers** (`auth: "oauth2"`): apprise-go's
-mailto plugin only speaks AUTH PLAIN, so these are sent by apprise-go-api
-itself with `net/smtp` and SASL XOAUTH2, one single-part message per
-recipient, over the same `starttls`/`ssl` modes. The token is used as given
-and never sent unencrypted (except to localhost). Providers' access tokens
-usually expire within the hour, so this suits a long-lived token or one
-refreshed by rewriting the file.
-
-`GET /email` (Bearer) describes the server in use -- `source` is `file`,
-`env` or `none` -- without its username or password.
+Email is a URL like any other: `mailtos://user:pass@smtp.example.com/to@example.com?from=alerts@example.com`
+to `/notify`, once `mailtos` (or `mailto`) is enabled in `APPRISE_SCHEMES`.
+The service keeps no SMTP server of its own: whoever owns the server builds
+the URL. Beyond Apprise's own options, `auth=oauth2` authenticates with SASL
+XOAUTH2 (Microsoft 365, Gmail), the password being the access token. It is
+used as given and never sent unencrypted (except to localhost); providers'
+tokens usually expire within the hour, so the caller refreshes it.
 
 ## Configuration
 
@@ -108,13 +72,8 @@ refreshed by rewriting the file.
 |---|---|
 | `APPRISE_TOKEN` / `APPRISE_TOKEN_FILE` | Bearer token, required, ≥16 chars |
 | `APPRISE_SCHEMES` | Comma-separated schemes to enable. Empty = every `http`-class scheme. `@http` stands for that set, so `@http,mailtos` adds SMTP |
-| `APPRISE_ALLOW_CIDRS` | Ranges exempt from the egress filter, e.g. an internal ntfy |
+| `APPRISE_ALLOW_CIDRS` | Ranges exempt from the egress filter, e.g. an internal ntfy or SMTP relay |
 | `APPRISE_MAX_TARGETS` | URLs per request (default 20) |
-| `APPRISE_SMTP_FILE` | The SMTP server as a JSON file, re-read on SIGHUP (above). Not with `APPRISE_SMTP_*` |
-| `APPRISE_SMTP_HOST` / `_PORT` / `_MODE` | The SMTP server, from the environment; mode `starttls` (587), `ssl` (465) or `insecure` (25) |
-| `APPRISE_SMTP_USERNAME` / `_PASSWORD` (`_PASSWORD_FILE`) | Its credentials |
-| `APPRISE_SMTP_AUTH` | `plain` (default, AUTH PLAIN through apprise-go) or `oauth2` (SASL XOAUTH2; the password is the bearer token) |
-| `APPRISE_SMTP_FROM` / `_VERIFY` | Sender (`Name <addr>` allowed); TLS verification (default `true`) |
 | `APPRISE_LISTEN` | Default `:8000` |
 | `APPRISE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` |
 
@@ -141,9 +100,9 @@ source (SSA, following each plugin's constructor and methods):
 | `local` | desktop/D-Bus/exec/syslog | never |
 | `unknown` | unresolved, or reaches an unreviewed module | never |
 
-`socket` schemes bypass the filter: enable them only for URLs trusted callers
-build. Email does not need one: `/email` points the mailto plugin at the
-operator's server only, and `mailto` stays off for `/notify`.
+`socket` schemes bypass the filter, except `mailto`/`mailtos`, whose SMTP
+dials go through the same check (`TestSMTPGoesThroughTheEgressFilter`): enable
+the others only for URLs trusted callers build.
 
 Sends are serialised (apprise-go keeps per-send HTTP options in package state).
 

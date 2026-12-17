@@ -9,6 +9,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/unraid/apprise-go/internal/notify"
 )
 
 // The egress filter: a notification URL is chosen by whoever configures a
@@ -140,9 +142,12 @@ func egressTransport(allow []netip.Prefix) *http.Transport {
 
 // installEgress routes all of net/http through the filter: the default
 // client, which apprise-go's plugins use, and the default transport, for any
-// client built without one.
+// client built without one. The mailto plugin's SMTP dials get the same check.
 func installEgress(allow []netip.Prefix) {
 	t := egressTransport(allow)
 	http.DefaultTransport = t
 	http.DefaultClient.Transport = t
+	notify.DialControl = func(_, address string, _ syscall.RawConn) error {
+		return checkAddr(address, allow)
+	}
 }

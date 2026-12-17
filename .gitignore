@@ -16,3 +16,4 @@
 __pycache__/
 reports/*
 !reports/README.md
+/cmd/apprise-go-api/apprise-go-api

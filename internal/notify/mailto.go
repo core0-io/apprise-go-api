@@ -65,6 +65,15 @@ func init() {
 					"required": false,
 					"type":     "bool",
 				},
+				"auth": map[string]any{
+					"default":  "plain",
+					"map_to":   "auth",
+					"name":     "Authentication",
+					"private":  false,
+					"required": false,
+					"type":     "choice:string",
+					"values":   []any{"plain", "oauth2"},
+				},
 				"mode": map[string]any{
 					"default":  "starttls",
 					"map_to":   "secure_mode",

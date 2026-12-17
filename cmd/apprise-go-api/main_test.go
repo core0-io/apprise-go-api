@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	apprise "github.com/unraid/apprise-go"
+	"github.com/unraid/apprise-go/internal/notify"
 )
 
 const testToken = "0123456789abcdef-test"
@@ -255,5 +257,39 @@ func TestRedact(t *testing.T) {
 	}
 	if got := redact(errors.New("POST https://api.example.com/v1/x: 500"), ""); !strings.Contains(got, "api.example.com") {
 		t.Errorf("the host should survive redaction: %q", got)
+	}
+}
+
+func TestSMTPGoesThroughTheEgressFilter(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	var hits atomic.Int32
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			hits.Add(1)
+			_ = c.Close()
+		}
+	}()
+	saved, savedClient, savedControl := http.DefaultTransport, http.DefaultClient.Transport, notify.DialControl
+	defer func() {
+		http.DefaultTransport, http.DefaultClient.Transport, notify.DialControl = saved, savedClient, savedControl
+	}()
+
+	installEgress(nil)
+	s := newServer(testConfig(t, map[string]string{"APPRISE_SCHEMES": "mailto"}))
+	code, out := post(t, s.routes(), testToken, map[string]any{
+		"urls": []string{"mailto://" + ln.Addr().String() + "/to@example.com?from=a@example.com&mode=insecure"}, "body": "hello"})
+	if code == http.StatusOK || hits.Load() != 0 {
+		t.Fatalf("loopback SMTP: want a refusal and no connection, got %d, %d connections, %v", code, hits.Load(), out)
+	}
+	if msg := fmt.Sprint(out["results"]); !strings.Contains(msg, "not a public address") {
+		t.Errorf("loopback SMTP: error should name the filter: %s", msg)
 	}
 }
