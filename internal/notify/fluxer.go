@@ -382,7 +382,10 @@ func (f *FluxerTarget) SendWithAttachments(body, title string, notifyType Notify
 		if err != nil {
 			return err
 		}
-		outcome.record(f.sendTrackedRequestFor(spec, "SendWithAttachments:0", index, body, title, notifyType, attachments))
+		// upstream returns at the first message or field batch that fails
+		if err := f.sendTrackedRequestFor(spec, "SendWithAttachments:0", index, body, title, notifyType, attachments); err != nil {
+			return err
+		}
 	}
 
 	if len(attachments) == 0 {

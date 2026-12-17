@@ -18,9 +18,8 @@ func TestEmailReplyDeliveryRequests(t *testing.T) {
 		{"ses", "ses://sender@example.com/access123/secret123/us-east-1/recipient@example.com"},
 	} {
 		for _, tt := range []struct{ name, reply, senderName, expectedName string }{
+			// a quoted bare address is refused since 2.4.0 (TestEmailReplyRequestParity)
 			{"bare", "reply@example.com", "", sesDefaultFromName},
-			{"double-quoted-bare", `"reply@example.com"`, "", sesDefaultFromName},
-			{"single-quoted-bare", "'reply@example.com'", "", sesDefaultFromName},
 			{"colon", "Ops:reply@example.com", "", "Ops"},
 			{"spaced-colon", "Ops Team:reply@example.com", "", "Ops Team"},
 			{"bracketed", "Ops Team <reply@example.com>", "", "Ops Team"},

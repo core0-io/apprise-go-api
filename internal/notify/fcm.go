@@ -68,6 +68,13 @@ func NewFCMTarget(target *ParsedURL) (*FCMTarget, error) {
 		if keyfile == "" {
 			return nil, fmt.Errorf("missing keyfile")
 		}
+		// upstream loads the keyfile as an attachment when the URL is built,
+		// so one it cannot load from (an unknown scheme) is refused there
+		switch strings.ToLower(attachmentScheme(keyfile)) {
+		case "", "file", "http", "https":
+		default:
+			return nil, fmt.Errorf("unsupported keyfile location %q", keyfile)
+		}
 	}
 
 	targets := make([]string, 0, 1)

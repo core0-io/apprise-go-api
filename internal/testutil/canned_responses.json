@@ -26,5 +26,25 @@
     "host": "custom.example.com",
     "path": "/sms/3/messages",
     "body": "{\"messages\": [{\"status\": {\"groupName\": \"PENDING\"}}]}"
+  },
+  {
+    "host": "www.pushplus.plus",
+    "path": "/",
+    "body": "{\"code\": 200, \"msg\": \"ok\", \"data\": \"\"}"
+  },
+  {
+    "host": "sctapi.ftqq.com",
+    "path": "/",
+    "body": "{\"code\": 0, \"message\": \"\", \"data\": {}}"
+  },
+  {
+    "host": "*.push.ft07.com",
+    "path": "/",
+    "body": "{\"code\": 0, \"message\": \"\", \"data\": {}}"
+  },
+  {
+    "host": "*.max.ft07.com",
+    "path": "/",
+    "body": "{\"code\": 0, \"message\": \"\", \"data\": {}}"
   }
 ]

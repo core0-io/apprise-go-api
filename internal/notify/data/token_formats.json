@@ -1,4 +1,14 @@
 {
+ "anypush": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z2-7]{24,52}$",
+   "token": "token"
+  }
+ },
  "atalk": {
   "host": {
    "ignorecase": true,
@@ -191,6 +201,24 @@
    "token": "source"
   }
  },
+ "kudosity": {
+  "password": {
+   "ignorecase": true,
+   "override_args": [
+    "secret"
+   ],
+   "pattern": "^[a-z0-9]+$",
+   "token": "secret"
+  },
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "key"
+   ],
+   "pattern": "^[a-z0-9]+$",
+   "token": "apikey"
+  }
+ },
  "kumulos": {
   "host": {
    "ignorecase": true,
@@ -301,6 +329,24 @@
    ],
    "pattern": "^[a-z0-9]+$",
    "token": "apikey"
+  }
+ },
+ "nextmsg": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "key"
+   ],
+   "pattern": "^nextmsg_live_[0-9a-f]{48}$",
+   "token": "apikey"
+  }
+ },
+ "notifyapp": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "device"
   }
  },
  "pingram": {
@@ -415,6 +461,16 @@
    "override_args": [],
    "pattern": "^[A-Z0-9_-]{3,32}$",
    "token": "organization"
+  }
+ },
+ "schan": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9-]+$",
+   "token": "token"
   }
  },
  "sendgrid": {

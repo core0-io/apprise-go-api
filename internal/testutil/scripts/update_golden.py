@@ -259,6 +259,20 @@ def main():
                     for name in list(headers):
                         if name.strip().lower() in case_volatile_headers:
                             headers[name] = "<volatile>"
+                    # "body:<field>" names a JSON body field generated per
+                    # request (an idempotency key, a ciphertext); it is kept
+                    # as a placeholder so --check can pass
+                    fields = [h[len("body:"):] for h in case_volatile_headers if h.startswith("body:")]
+                    if fields and spec.get("body"):
+                        try:
+                            body = json.loads(spec["body"])
+                        except ValueError:
+                            body = None
+                        if isinstance(body, dict):
+                            for field in fields:
+                                if field in body:
+                                    body[field] = "<volatile>"
+                            spec["body"] = json.dumps(body)
             golden_cases.append({"name": case["name"], "requests": specs})
 
         golden_path = provider_dir / "golden.json"

@@ -46,6 +46,11 @@
    "rejects_nonnumeric": true
   }
  },
+ "kudosity": {
+  "validity": {
+   "rejects_nonnumeric": true
+  }
+ },
  "mobilemessage": {
   "max_parts": {
    "max": 99,
@@ -84,8 +89,25 @@
    "rejects_nonnumeric": true
   }
  },
+ "pushward": {
+  "expire": {
+   "max": 10800,
+   "min": 60,
+   "rejects_nonnumeric": true
+  },
+  "repeat": {
+   "max": 3600,
+   "min": 30,
+   "rejects_nonnumeric": true
+  }
+ },
  "sendpulse": {
   "template": {
+   "rejects_nonnumeric": true
+  }
+ },
+ "telegram": {
+  "topic": {
    "rejects_nonnumeric": true
   }
  },

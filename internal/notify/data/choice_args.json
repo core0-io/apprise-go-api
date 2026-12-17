@@ -1,4 +1,28 @@
 {
+ "anypush": {
+  "priority": {
+   "aliases": [
+    "+",
+    "0",
+    "1",
+    "2",
+    "default",
+    "emergency",
+    "high",
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
+   ],
+   "values": [
+    "low",
+    "normal",
+    "high"
+   ]
+  }
+ },
  "apprise": {
   "method": {
    "aliases": [],
@@ -112,8 +136,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "min",
@@ -338,6 +369,17 @@
    "values": [
     "bot",
     "webhook"
+   ]
+  }
+ },
+ "kudosity": {
+  "country": {
+   "aliases": [],
+   "values": [
+    "au",
+    "nz",
+    "gb",
+    "us"
    ]
   }
  },
@@ -876,16 +918,14 @@
   }
  },
  "pushplus": {
-  "channel": {
-   "aliases": [
-    "wecom"
-   ],
+  "template": {
+   "aliases": [],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
    ]
   }
  },
@@ -943,6 +983,15 @@
     "auto",
     "self",
     "link"
+   ]
+  }
+ },
+ "revolt": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
    ]
   }
  },
@@ -1015,18 +1064,23 @@
     "d",
     "e",
     "h",
+    "high",
     "huawei",
     "ios",
     "l",
+    "low",
     "m",
     "ma",
+    "medium",
     "mi",
     "n",
+    "now",
     "p1",
     "p2",
     "p3",
     "p4",
-    "p5"
+    "p5",
+    "urgent"
    ],
    "values": [
     "1",
@@ -1150,18 +1204,23 @@
     "d",
     "e",
     "h",
+    "high",
     "huawei",
     "ios",
     "l",
+    "low",
     "m",
     "ma",
+    "medium",
     "mi",
     "n",
+    "now",
     "p1",
     "p2",
     "p3",
     "p4",
-    "p5"
+    "p5",
+    "urgent"
    ],
    "values": [
     "1",
@@ -1199,6 +1258,24 @@
    ]
   }
  },
+ "stoat": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
+ "stoats": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
  "strmlabs": {
   "alert_type": {
    "aliases": [],
@@ -1214,6 +1291,25 @@
    "values": [
     "ALERTS",
     "DONATIONS"
+   ]
+  }
+ },
+ "telegram": {
+  "content": {
+   "aliases": [],
+   "values": [
+    "before",
+    "after"
+   ]
+  }
+ },
+ "telesign": {
+  "type": {
+   "aliases": [],
+   "values": [
+    "ARN",
+    "OTP",
+    "MKT"
    ]
   }
  },
@@ -1331,16 +1427,14 @@
   }
  },
  "wecom": {
-  "channel": {
-   "aliases": [
-    "wecom"
-   ],
+  "template": {
+   "aliases": [],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
    ]
   }
  },
@@ -1399,8 +1493,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1415,8 +1516,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1431,8 +1539,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1447,8 +1562,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1463,8 +1585,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",

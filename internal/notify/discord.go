@@ -387,7 +387,10 @@ func (d *DiscordTarget) SendWithAttachments(body, title string, notifyType Notif
 		if err != nil {
 			return err
 		}
-		outcome.record(d.sendTrackedRequestFor(spec, "SendWithAttachments:0", index, body, title, notifyType, attachments))
+		// upstream returns at the first message or field batch that fails
+		if err := d.sendTrackedRequestFor(spec, "SendWithAttachments:0", index, body, title, notifyType, attachments); err != nil {
+			return err
+		}
 	}
 
 	if len(attachments) == 0 {

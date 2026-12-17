@@ -4,6 +4,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "anypush": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "apprise": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -60,6 +65,11 @@
   "rejects_invalid": false
  },
  "burstsms": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "callmemcp": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -294,6 +304,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "infobip": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
  "jellyfin": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -340,6 +355,11 @@
   "rejects_invalid": true
  },
  "kook": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "kudosity": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -474,6 +494,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "nextmsg": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "notica": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -495,6 +520,16 @@
   "rejects_invalid": false
  },
  "notificos": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "notifly": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "notifyapp": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -849,6 +884,16 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "stoat": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "stoats": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "strmlabs": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -863,6 +908,16 @@
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": true
+ },
+ "telegram": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "telesign": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
  },
  "telnyx": {
   "rejects_bad_port": false,
@@ -1005,6 +1060,11 @@
   "rejects_invalid": true
  },
  "xbmcs": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "xmatters": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": true

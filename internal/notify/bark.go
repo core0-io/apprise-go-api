@@ -117,9 +117,10 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 
 	action := ""
 	if raw := strings.TrimSpace(target.Query["action"]); raw != "" {
+		// an unknown action is ignored (upstream logs it), not refused
 		action = strings.ToLower(raw)
 		if action != "alert" && action != "none" {
-			return nil, fmt.Errorf("invalid Bark action %q", raw)
+			action = ""
 		}
 	}
 	var archive *bool

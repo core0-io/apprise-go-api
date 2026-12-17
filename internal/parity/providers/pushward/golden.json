@@ -131,7 +131,7 @@
     "name": "upstream240-e2ee",
     "requests": [
       {
-        "body": "{\"level\": \"active\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"encrypted\": \"pw1.8a040992.FCteQ054Aorph1JkXuYeMXfZy60_xQF4P7euxGICW_Iuq_NA_2WfWr8HhYWA_n9ZZTvexLBk37FXuxm03F2CsYzyUEtDVJTEdtGNZBGXdN6yt1BWhG7DxeCjkb8\"}",
+        "body": "{\"level\": \"active\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"encrypted\": \"<volatile>\"}",
         "headers": {
           "accept": "*/*",
           "authorization": "Bearer hlk_abc123",
