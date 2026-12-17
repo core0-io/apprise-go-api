@@ -93,13 +93,20 @@ apprise-go has a newer release. Apprise releases are ported straight to the
 latest version, as described in the issue. Upstream apprise-go releases are
 merged. Dependency upgrades arrive as a weekly pull request.
 
-**Releases.** `create-new-release` (run by hand) tags the next version from
-the conventional commits since the last release: a breaking change bumps
-major, `feat` bumps minor and anything else bumps patch. It then commits
-CHANGELOG.md, creates a GitHub release and publishes the image as `1.2.3`
-and `1.2`. `main` publishes `latest`. `update-changelog` keeps the
-Unreleased section current weekly. Release tags are plain semver; the
-`v`-prefixed tags are upstream's.
+**Releases** are named after the Apprise release they are built on, with our
+own release number after it:
+
+| Tag | Meaning |
+|---|---|
+| `2.4.0-1`, `2.4.0-2`, ... | our releases on Apprise 2.4.0 |
+| `2.5.0-1` | the first after porting Apprise 2.5.0 (the number starts again) |
+
+`create-new-release` (run by hand) works out the next tag. It commits
+CHANGELOG.md, creates a GitHub release and publishes the image as that tag,
+moving `2.4.0` and `2.4` to it, so `apprise-go-api:2.4.0` is always our
+newest release on Apprise 2.4.0. `main` publishes `latest`.
+`update-changelog` keeps the Unreleased section current weekly. The
+`v`-prefixed tags are upstream apprise-go's.
 
 ## Licence
 

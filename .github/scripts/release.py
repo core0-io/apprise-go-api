@@ -5,10 +5,11 @@
     release.py changelog             CHANGELOG.md, every release plus Unreleased
     release.py changelog FROM TO     the notes for one release (FROM..TO)
 
-Release tags are plain semver (1.2.3, never v1.2.3), so they are never
-confused with upstream apprise-go's v-prefixed tags, which this fork also
-carries. The next tag bumps major for a breaking change (type!:), minor for
-feat, and patch otherwise; the first release is 1.0.0.
+Release tags are <Apprise version>-<revision>: 2.4.0-1, 2.4.0-2, ... are our
+releases built on Apprise 2.4.0 (UpstreamVersion in internal/version), and
+the revision starts again at 1 once a newer Apprise release is ported
+(2.5.0-1). Upstream apprise-go's own tags are v-prefixed, never confused with
+these.
 
 The changelog starts at BASE, the upstream release this fork was taken from:
 what came before is upstream's history, in upstream's own changelog. A commit
@@ -37,10 +38,7 @@ SECTIONS = [
 TYPES = "feat|feature|fix|perf|revert|docs|changelog|style|chore|refactor|test|build|ci"
 COMMIT = re.compile(rf"^(?P<type>{TYPES})(?P<scope>\([A-Za-z0-9-]+\))?(?P<breaking>!)?: (?P<message>[ -~]+)")
 SKIP = re.compile(r"^(Merge|RELEASE|[Ii]nitial commit)")
-RELEASE_TAG = re.compile(r"^\d+\.\d+\.\d+(-[-0-9A-Za-z]+)?$")
-
-# precedence: 0 bumps major, 1 minor, 2 patch
-PRECEDENCE = {"feat": 1, "feature": 1}
+RELEASE_TAG = re.compile(r"^(?P<apprise>\d+\.\d+\.\d+)-(?P<revision>\d+)$")
 
 
 def git(*args):
@@ -74,18 +72,20 @@ def release_tags():
     return tags
 
 
+def upstream_version():
+    """The Apprise release the library follows (UpstreamVersion)."""
+    src = open("internal/version/version.go").read()
+    return re.search(r'^var UpstreamVersion = "([^"]+)"', src, re.M)[1]
+
+
 def next_tag():
+    apprise = upstream_version()
     tags = release_tags()
-    if not tags:
-        return "1.0.0"
-    current = tags[0][0]
-    precedence = 2
-    for _, typ, _, breaking, _ in commits(current, "HEAD"):
-        precedence = min(precedence, 0 if breaking else PRECEDENCE.get(typ, 2))
-    major, minor, patch = current.split(".", 2)
-    parts = [int(major), int(minor), int(re.match(r"\d+", patch)[0])]
-    parts = [p + 1 if i == precedence else (0 if i > precedence else p) for i, p in enumerate(parts)]
-    return ".".join(map(str, parts))
+    if tags:
+        m = RELEASE_TAG.match(tags[0][0])
+        if m["apprise"] == apprise:
+            return f"{apprise}-{int(m['revision']) + 1}"
+    return f"{apprise}-1"
 
 
 def section(frm, to, date=None):

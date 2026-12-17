@@ -1,10 +1,13 @@
 name: create-new-release
 
-# Cuts a release from the conventional commits since the last one: the next
-# tag (breaking change: major, feat: minor, anything else: patch; the first is
-# 1.0.0) unless one is given, CHANGELOG.md regenerated and committed, the tag
-# pushed, a GitHub release with that release's notes, and the image published
-# as <tag> and <major>.<minor>. See .github/scripts/release.py.
+# Cuts a release: the next tag unless one is given, CHANGELOG.md regenerated
+# from the conventional commits and committed, the tag pushed, a GitHub
+# release with that release's notes, and the image published.
+#
+# Tags are <Apprise version>-<revision> (2.4.0-1, 2.4.0-2, ...): the Apprise
+# release the library follows, then our release count on it, starting again
+# at 1 after a newer Apprise release is ported. The image gets the tag, and
+# 2.4.0 and 2.4 move to it. See .github/scripts/release.py.
 
 on:
   workflow_dispatch:
@@ -40,11 +43,11 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           new=${TAG:-$(python3 .github/scripts/release.py next-tag)}
-          if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[-0-9A-Za-z]+)?$' <<< "$new"; then
-            echo "::error::release tags are plain semver (1.2.3), got '$new'"; exit 1
+          if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' <<< "$new"; then
+            echo "::error::release tags are <Apprise version>-<revision> (2.4.0-1), got '$new'"; exit 1
           fi
           # none before the first release (grep finds nothing: not an error here)
-          old=$(git tag --merged HEAD --sort=-v:refname | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+' || true; } | head -1)
+          old=$(git tag --merged HEAD --sort=-v:refname | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' || true; } | head -1)
           echo "new=$new" >> "$GITHUB_OUTPUT"
           echo "old=${old:-v0.4.1}" >> "$GITHUB_OUTPUT"
 
