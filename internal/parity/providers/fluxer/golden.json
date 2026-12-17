@@ -188,5 +188,45 @@
         "url": "https://api.fluxer.app/webhooks/1234567890/abcdefghijklmnopqrstuvwxyz"
       }
     ]
+  },
+  {
+    "name": "upstream240-many-fields",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"description\": \"intro\", \"color\": 3843043, \"title\": \"t\", \"fields\": [{\"name\": \"H0\", \"value\": \"```md\\nline 0\\n```\"}, {\"name\": \"H1\", \"value\": \"```md\\nline 1\\n```\"}, {\"name\": \"H2\", \"value\": \"```md\\nline 2\\n```\"}, {\"name\": \"H3\", \"value\": \"```md\\nline 3\\n```\"}, {\"name\": \"H4\", \"value\": \"```md\\nline 4\\n```\"}, {\"name\": \"H5\", \"value\": \"```md\\nline 5\\n```\"}, {\"name\": \"H6\", \"value\": \"```md\\nline 6\\n```\"}, {\"name\": \"H7\", \"value\": \"```md\\nline 7\\n```\"}, {\"name\": \"H8\", \"value\": \"```md\\nline 8\\n```\"}, {\"name\": \"H9\", \"value\": \"```md\\nline 9\\n```\"}]}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.fluxer.app/webhooks/1234567890/abcdefghijklmnopqrstuvwxyz"
+      },
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"description\": \"\", \"color\": 3843043, \"title\": \"t\", \"fields\": [{\"name\": \"H10\", \"value\": \"```md\\nline 10\\n```\"}, {\"name\": \"H11\", \"value\": \"```md\\nline 11\\n```\"}]}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.fluxer.app/webhooks/1234567890/abcdefghijklmnopqrstuvwxyz"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-ping",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"allow_mentions\": {\"parse\": [\"everyone\"], \"users\": [], \"roles\": []}, \"content\": \"hello\\ud83d\\udc49 @everyone\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.fluxer.app/webhooks/1234567890/abcdefghijklmnopqrstuvwxyz"
+      }
+    ]
   }
 ]

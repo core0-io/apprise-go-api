@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Fluxer posts to the developer API by default; a private server is addressed
@@ -43,6 +44,10 @@ type FluxerTarget struct {
 	flags        int
 	hasFlags     bool
 	format       string
+	// Markdown headings become embed fields; ping mentions users, roles or
+	// @everyone/@here (as Discord, which Fluxer is compatible with)
+	fields bool
+	ping   []string
 }
 
 func NewFluxerTarget(target *ParsedURL) (*FluxerTarget, error) {
@@ -120,6 +125,8 @@ func NewFluxerTarget(target *ParsedURL) (*FluxerTarget, error) {
 		footer:       parseBoolWithDefault(target.Query["footer"], false),
 		footerLogo:   parseBoolWithDefault(target.Query["footer_logo"], true),
 		includeImage: parseBoolWithDefault(target.Query["image"], false),
+		fields:       parseBoolWithDefault(target.Query["fields"], true),
+		ping:         parseDelimitedList(target.Query["ping"]),
 	}
 
 	// ?url= is an alias for ?href=.
@@ -156,6 +163,16 @@ func NewFluxerTarget(target *ParsedURL) (*FluxerTarget, error) {
 }
 
 func (f *FluxerTarget) buildPayload(body, title string, notifyType NotifyType) (map[string]any, error) {
+	payloads, err := f.buildPayloads(body, title, notifyType)
+	if err != nil {
+		return nil, err
+	}
+	return payloads[0], nil
+}
+
+// buildPayloads is the message and a further message for each next ten
+// fields when its Markdown has more than ten headings.
+func (f *FluxerTarget) buildPayloads(body, title string, notifyType NotifyType) ([]map[string]any, error) {
 	payload := map[string]any{
 		"tts": f.tts,
 		// Text-to-speech means there is no reason to wait for the message.
@@ -182,6 +199,17 @@ func (f *FluxerTarget) buildPayload(body, title string, notifyType NotifyType) (
 		payload["thread_name"] = f.threadName
 	}
 
+	var mentions map[string]any
+	if f.format == "markdown" {
+		mentions = discordMentions(append([]string{body}, f.ping...)...)
+	} else if len(f.ping) > 0 {
+		mentions = discordMentions(f.ping...)
+	}
+	for key, value := range mentions {
+		payload[key] = value
+	}
+
+	var extra [][]any
 	if body != "" {
 		if f.format == "markdown" {
 			embed := map[string]any{
@@ -214,15 +242,80 @@ func (f *FluxerTarget) buildPayload(body, title string, notifyType NotifyType) (
 				}
 			}
 
+			if f.fields {
+				description, fields := fluxerFields(body)
+				embed["description"] = description
+				if len(fields) > 0 {
+					embed["fields"] = fields[:min(10, len(fields))]
+					for start := 10; start < len(fields); start += 10 {
+						extra = append(extra, fields[start:min(start+10, len(fields))])
+					}
+				}
+			}
+
 			payload["embeds"] = []any{embed}
-		} else if title == "" {
-			payload["content"] = body
 		} else {
-			payload["content"] = title + "\r\n" + body
+			content := body
+			if title != "" {
+				content = title + "\r\n" + body
+			}
+			if ping, ok := payload["content"].(string); ok {
+				content += ping
+			}
+			payload["content"] = content
 		}
 	}
 
-	return payload, nil
+	payloads := []map[string]any{payload}
+	for _, fields := range extra {
+		next := map[string]any{}
+		for key, value := range payload {
+			next[key] = value
+		}
+		embed := map[string]any{}
+		for key, value := range payload["embeds"].([]any)[0].(map[string]any) {
+			embed[key] = value
+		}
+		embed["description"] = ""
+		embed["fields"] = fields
+		next["embeds"] = []any{embed}
+		payloads = append(payloads, next)
+	}
+	return payloads, nil
+}
+
+// fluxerFields turns Markdown headings into embed fields. Unlike Discord, a
+// section holding backticks is wrapped in a fence one backtick longer than
+// its longest run, so its own code block survives; only a section too long
+// to wrap is sent as written (upstream 2.4.0).
+func fluxerFields(markdown string) (string, []any) {
+	description, sections := commonmarkSections(markdown, 256, 1024-10)
+	fields := make([]any, 0, len(sections))
+	for _, section := range sections {
+		if section.Value == "" {
+			fields = append(fields, map[string]any{"name": section.Name, "value": "```\n```"})
+			continue
+		}
+		value := strings.TrimRightFunc(section.Value, unicode.IsSpace)
+		fence := 2
+		run := 0
+		for _, r := range value {
+			if r == '`' {
+				run++
+				fence = max(fence, run)
+			} else {
+				run = 0
+			}
+		}
+		fence = max(fence+1, 3)
+		wrapped := strings.Repeat("`", fence) + "md\n" + value + "\n" + strings.Repeat("`", fence)
+		if len([]rune(wrapped)) > 1024 {
+			fields = append(fields, map[string]any{"name": section.Name, "value": value})
+		} else {
+			fields = append(fields, map[string]any{"name": section.Name, "value": wrapped})
+		}
+	}
+	return description, fields
 }
 
 func (f *FluxerTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -276,11 +369,21 @@ func (f *FluxerTarget) Send(body, title string, notifyType NotifyType) error {
 func (f *FluxerTarget) SendWithAttachments(body, title string, notifyType NotifyType, attachments []Attachment) error {
 	// Upstream keeps going after a failed target; see sendOutcome.
 	var outcome sendOutcome
-	spec, err := f.BuildRequest(body, title, notifyType)
+	payloads, err := f.buildPayloads(body, title, notifyType)
 	if err != nil {
 		return err
 	}
-	outcome.record(f.sendTrackedRequestFor(spec, "SendWithAttachments:0", body, title, notifyType, attachments))
+	for index, payload := range payloads {
+		data, err := json.Marshal(payload)
+		if err != nil {
+			return err
+		}
+		spec, err := f.specFor(string(data), "application/json; charset=utf-8")
+		if err != nil {
+			return err
+		}
+		outcome.record(f.sendTrackedRequestFor(spec, "SendWithAttachments:0", index, body, title, notifyType, attachments))
+	}
 
 	if len(attachments) == 0 {
 		return outcome.err()
