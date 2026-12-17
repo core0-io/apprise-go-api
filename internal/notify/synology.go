@@ -15,6 +15,7 @@ type SynologyTarget struct {
 	password string
 	token    string
 	fullpath string
+	rawPath  bool
 	fileURL  string
 	headers  map[string]string
 }
@@ -27,7 +28,15 @@ func NewSynologyTarget(target *ParsedURL) (*SynologyTarget, error) {
 
 	token := strings.TrimSpace(target.Query["token"])
 	fullpath := ""
-	if token == "" {
+	rawPath := false
+	if token != "" {
+		// With ?token= the URL's own path is used untouched, "/" when it has
+		// none, and appended as is (upstream 2.4.0: "//webapi/..." then).
+		fullpath, rawPath = target.Path, true
+		if fullpath == "" {
+			fullpath = "/"
+		}
+	} else {
 		entries := splitPath(target.Path)
 		if len(entries) == 0 {
 			return nil, fmt.Errorf("missing token")
@@ -57,6 +66,7 @@ func NewSynologyTarget(target *ParsedURL) (*SynologyTarget, error) {
 		password: target.Password,
 		token:    token,
 		fullpath: fullpath,
+		rawPath:  rawPath,
 		fileURL:  fileURL,
 		headers:  headers,
 	}, nil
@@ -133,6 +143,9 @@ func (s *SynologyTarget) buildURL() string {
 	}
 
 	path := strings.TrimRight(s.fullpath, "/")
+	if s.rawPath {
+		path = s.fullpath
+	}
 	return base + path + "/webapi/entry.cgi"
 }
 

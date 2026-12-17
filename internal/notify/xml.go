@@ -46,6 +46,9 @@ type XMLTarget struct {
 	payloadExtras map[string]string
 	payloadMap    map[string]string
 	xsdURL        string
+	// params are the -key=value pairs, sent as the URL's query (upstream
+	// 2.2.0; earlier releases ignored them for XML)
+	params map[string]string
 }
 
 func NewXMLTarget(target *ParsedURL) (*XMLTarget, error) {
@@ -88,6 +91,7 @@ func NewXMLTarget(target *ParsedURL) (*XMLTarget, error) {
 		target:        target,
 		method:        method,
 		headers:       cloneMap(target.QueryAdd),
+		params:        cloneMap(target.QueryDel),
 		payloadExtras: payloadExtras,
 		payloadMap:    payloadMap,
 		xsdURL:        xsdURL,
@@ -164,6 +168,14 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	}
 	// Upstream leaves RFC 3986 path characters literal; see pythonQuotePath.
 	u.RawPath = pythonQuotePath(u.Path)
+
+	if len(x.params) > 0 {
+		values := url.Values{}
+		for key, value := range x.params {
+			values.Set(key, value)
+		}
+		u.RawQuery = values.Encode()
+	}
 
 	headers := map[string]string{
 		"User-Agent":   "Apprise",
