@@ -32,14 +32,14 @@
     "source": "markdown",
     "target": "html",
     "input": "```\nfirst\nsecond\n```",
-    "expected": "<p><code>first\nsecond</code></p>"
+    "expected": "<pre><code>first\nsecond\n</code></pre>"
   },
   {
     "name": "markdown/code_language",
     "source": "markdown",
     "target": "html",
     "input": "```go\nif x > 0 { return x }\n```",
-    "expected": "<p><code>go\nif x &gt; 0 { return x }</code></p>"
+    "expected": "<pre><code class=\"language-go\">if x &gt; 0 { return x }\n</code></pre>"
   },
   {
     "name": "markdown/code_long_run",

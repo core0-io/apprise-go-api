@@ -12,7 +12,7 @@ from apprise.plugins.telegram import NotifyTelegram,TelegramHTMLReducer
 
 root=Path(__file__).resolve().parents[3];data=root/'internal/notify/testdata'
 parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args()
-assert apprise.__version__=='2.1.0','Use the pinned Apprise 2.1.0 reference'
+assert apprise.__version__=='2.4.0','Use the pinned Apprise 2.4.0 reference'
 def write(name,value,compressed=False):
  raw=(json.dumps(value,ensure_ascii=False,indent=1)+'\n').encode()
  # Python 3.15 changed the default level from 9 to 6; pin the encoding.

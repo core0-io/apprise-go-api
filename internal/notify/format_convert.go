@@ -64,9 +64,9 @@ func markdownToHTML(content string) string {
 		return ""
 	}
 
-	// Match Python-Markdown notification defaults: tables and hard breaks.
-	// Fenced blocks and typographic punctuation are not enabled upstream.
-	extensions := parser.NoIntraEmphasis | parser.Tables | parser.HardLineBreak
+	// Match Python-Markdown notification defaults: tables, hard breaks and
+	// (upstream 2.3.0) fenced code blocks. Typographic punctuation stays off.
+	extensions := parser.NoIntraEmphasis | parser.Tables | parser.HardLineBreak | parser.FencedCode
 	mdParser := parser.NewWithExtensions(extensions)
 	mdParser.RegisterInline('`', notificationCodeSpan)
 	renderer := html.NewRenderer(html.RendererOptions{
@@ -122,7 +122,9 @@ func ConvertMessageFormat(content, inputFormat, outputFormat string) (string, er
 	return content, nil
 }
 
-var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
+// "<" is escaped too (upstream 2.4.0), so "<https://x>" in plain text cannot
+// become an autolink or start raw HTML.
+var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`<>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
 
 func isSupportedNotifyFormat(format string) bool {
 	switch format {

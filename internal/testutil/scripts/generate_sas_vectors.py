@@ -1,4 +1,4 @@
-"""Generate independent SAS protocol vectors from pinned Apprise 2.1.0."""
+"""Generate independent SAS protocol vectors from pinned Apprise 2.4.0."""
 import argparse
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ from apprise.plugins.matrix.e2ee import MatrixSASVerification, _b64enc
 parser = argparse.ArgumentParser()
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
-assert apprise.__version__ == '2.1.0'
+assert apprise.__version__ == '2.4.0'
 rows = []
 for index in range(12):
     own_private = bytes((value + index) % 256 for value in range(32))

@@ -1,4 +1,4 @@
-"""Pin notification conversion whitespace against upstream Apprise 2.1.0."""
+"""Pin notification conversion whitespace against upstream Apprise 2.4.0."""
 import argparse
 import json
 from pathlib import Path
@@ -40,8 +40,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    if __version__ != "2.1.0":
-        raise SystemExit("requires pinned Apprise 2.1.0")
+    if __version__ != "2.4.0":
+        raise SystemExit("requires pinned Apprise 2.4.0")
     cases = []
     for source, target, converter, inputs in [
         ("markdown", "html", markdown_to_html, MARKDOWN),
