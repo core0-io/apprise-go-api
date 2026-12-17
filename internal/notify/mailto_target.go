@@ -338,7 +338,7 @@ func (m *MailtoTarget) authenticate(client *smtp.Client) (*smtp.Client, error) {
 		return client, nil
 	}
 
-	var auth smtp.Auth = smtp.PlainAuth("", m.user, m.password, m.smtpHost)
+	auth := smtp.PlainAuth("", m.user, m.password, m.smtpHost)
 	if m.oauth2 {
 		auth = xoauth2{user: m.user, token: m.password}
 	}
