@@ -93,6 +93,14 @@ apprise-go has a newer release. Apprise releases are ported straight to the
 latest version, as described in the issue. Upstream apprise-go releases are
 merged. Dependency upgrades arrive as a weekly pull request.
 
+**Releases.** `create-new-release` (run by hand) tags the next version from
+the conventional commits since the last release: a breaking change bumps
+major, `feat` bumps minor and anything else bumps patch. It then commits
+CHANGELOG.md, creates a GitHub release and publishes the image as `1.2.3`
+and `1.2`. `main` publishes `latest`. `update-changelog` keeps the
+Unreleased section current weekly. Release tags are plain semver; the
+`v`-prefixed tags are upstream's.
+
 ## Licence
 
 BSD 2-Clause, as upstream: see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

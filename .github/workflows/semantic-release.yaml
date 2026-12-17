@@ -1,0 +1,75 @@
+name: create-new-release
+
+# Cuts a release from the conventional commits since the last one: the next
+# tag (breaking change: major, feat: minor, anything else: patch; the first is
+# 1.0.0) unless one is given, CHANGELOG.md regenerated and committed, the tag
+# pushed, a GitHub release with that release's notes, and the image published
+# as <tag> and <major>.<minor>. See .github/scripts/release.py.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release (default derived from the commits)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: semantic-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tags.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Tags
+        id: tags
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          new=${TAG:-$(python3 .github/scripts/release.py next-tag)}
+          if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[-0-9A-Za-z]+)?$' <<< "$new"; then
+            echo "::error::release tags are plain semver (1.2.3), got '$new'"; exit 1
+          fi
+          # none before the first release (grep finds nothing: not an error here)
+          old=$(git tag --merged HEAD --sort=-v:refname | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+' || true; } | head -1)
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "old=${old:-v0.4.1}" >> "$GITHUB_OUTPUT"
+
+      - name: Changelog, tag and release
+        env:
+          NEW: ${{ steps.tags.outputs.new }}
+          OLD: ${{ steps.tags.outputs.old }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "$NEW"
+          python3 .github/scripts/release.py changelog > CHANGELOG.md
+          python3 .github/scripts/release.py changelog "$OLD" "$NEW" > "$RUNNER_TEMP/RELEASE.md"
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add CHANGELOG.md
+          git commit -m "changelog: update changelog for $NEW"
+          git tag -f "$NEW"
+          git push origin main "refs/tags/$NEW"
+          gh release create "$NEW" --title "$NEW" -F "$RUNNER_TEMP/RELEASE.md"
+
+  image:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/apprise-go-api.yaml
+    with:
+      release: ${{ needs.release.outputs.tag }}
