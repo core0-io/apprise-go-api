@@ -12,7 +12,8 @@ const larkURL = "https://open.larksuite.com/open-apis/bot/v2/hook/%s"
 var larkTokenPattern = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
 
 type LarkTarget struct {
-	token string
+	token  string
+	parsed *ParsedURL
 }
 
 func NewLarkTarget(target *ParsedURL) (*LarkTarget, error) {
@@ -28,7 +29,7 @@ func NewLarkTarget(target *ParsedURL) (*LarkTarget, error) {
 		return nil, fmt.Errorf("invalid token")
 	}
 
-	return &LarkTarget{token: token}, nil
+	return &LarkTarget{token: token, parsed: target}, nil
 }
 
 func (l *LarkTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -42,6 +43,10 @@ func (l *LarkTarget) BuildRequest(body, title string, notifyType NotifyType) (Re
 		"content": map[string]string{
 			"text": message,
 		},
+	}
+	// A Markdown body is sent as an interactive card (upstream 2.3.0).
+	if larkBodyIsMarkdown(l.parsed) {
+		payload = larkCard(body, title, notifyType)
 	}
 
 	data, err := json.Marshal(payload)
@@ -70,6 +75,51 @@ func (l *LarkTarget) Send(body, title string, notifyType NotifyType) error {
 	}
 
 	return SendRequest(spec)
+}
+
+// larkBodyIsMarkdown reports whether the body reaches the service as
+// Markdown: ?format=markdown, or a Markdown input when ?format= is unset (the
+// service takes text and Markdown, text by default).
+func larkBodyIsMarkdown(parsed *ParsedURL) bool {
+	if parsed == nil {
+		return false
+	}
+	format := normalizeNotifyFormat(parsed.Query["format"])
+	if format == "" {
+		format = parsed.sourceNotifyFormat
+	}
+	return format == "markdown"
+}
+
+var larkCardColors = map[NotifyType]string{
+	NotifyInfo:    "blue",
+	NotifySuccess: "green",
+	NotifyWarning: "orange",
+	NotifyFailure: "red",
+}
+
+// larkCard is the interactive card Lark and Feishu render Markdown in.
+func larkCard(body, title string, notifyType NotifyType) map[string]any {
+	if title == "" {
+		title = appriseAppDesc
+	}
+	color, ok := larkCardColors[notifyType]
+	if !ok {
+		color = larkCardColors[NotifyInfo]
+	}
+	return map[string]any{
+		"msg_type": "interactive",
+		"card": map[string]any{
+			"config": map[string]any{"wide_screen_mode": true},
+			"header": map[string]any{
+				"title":    map[string]any{"tag": "plain_text", "content": title},
+				"template": color,
+			},
+			"elements": []any{
+				map[string]any{"tag": "div", "text": map[string]any{"tag": "lark_md", "content": body}},
+			},
+		},
+	}
 }
 
 func init() {

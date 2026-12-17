@@ -12,7 +12,8 @@ const feishuURL = "https://open.feishu.cn/open-apis/bot/v2/hook/%s/"
 var feishuTokenPattern = regexp.MustCompile(`(?i)^[A-Z0-9_-]+$`)
 
 type FeishuTarget struct {
-	token string
+	token  string
+	parsed *ParsedURL
 }
 
 func NewFeishuTarget(target *ParsedURL) (*FeishuTarget, error) {
@@ -28,7 +29,7 @@ func NewFeishuTarget(target *ParsedURL) (*FeishuTarget, error) {
 		return nil, fmt.Errorf("invalid token")
 	}
 
-	return &FeishuTarget{token: token}, nil
+	return &FeishuTarget{token: token, parsed: target}, nil
 }
 
 func (f *FeishuTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -42,6 +43,10 @@ func (f *FeishuTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		"content": map[string]string{
 			"text": message,
 		},
+	}
+	// A Markdown body is sent as an interactive card (upstream 2.3.0).
+	if larkBodyIsMarkdown(f.parsed) {
+		payload = larkCard(body, title, notifyType)
 	}
 
 	data, err := json.Marshal(payload)
