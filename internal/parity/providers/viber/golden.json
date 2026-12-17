@@ -57,5 +57,32 @@
         "url": "https://chatapi.viber.com/pa/send_message"
       }
     ]
+  },
+  {
+    "name": "upstream240-to-split",
+    "requests": [
+      {
+        "body": "{\"type\": \"text\", \"text\": \"title\\r\\nbody\", \"sender\": {\"name\": \"Apprise Notifications\"}, \"receiver\": \"abc==\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-viber-auth-token": "authtoken123"
+        },
+        "method": "POST",
+        "url": "https://chatapi.viber.com/pa/send_message"
+      },
+      {
+        "body": "{\"type\": \"text\", \"text\": \"title\\r\\nbody\", \"sender\": {\"name\": \"Apprise Notifications\"}, \"receiver\": \"def==\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-viber-auth-token": "authtoken123"
+        },
+        "method": "POST",
+        "url": "https://chatapi.viber.com/pa/send_message"
+      }
+    ]
   }
 ]

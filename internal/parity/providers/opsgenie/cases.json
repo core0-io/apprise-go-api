@@ -63,5 +63,12 @@
     "body": "body",
     "title": "t",
     "type": "warning"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-action-upper",
+    "url": "opsgenie://apikey/@user?action=NEW"
   }
 ]

@@ -75,5 +75,20 @@
         "url": "http://host/a@b/x!y%2Cz/"
       }
     ]
+  },
+  {
+    "name": "upstream240-path-token",
+    "requests": [
+      {
+        "body": "{\"version\": \"1.0\", \"title\": \"title\", \"message\": \"body\", \"attachments\": [], \"type\": \"info\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/"
+      }
+    ]
   }
 ]

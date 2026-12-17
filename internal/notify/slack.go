@@ -578,7 +578,7 @@ func (s *SlackTarget) buildPayload(body, title string, notifyType NotifyType) (m
 				"type": "header",
 				"text": map[string]any{
 					"type":  "plain_text",
-					"text":  title,
+					"text":  slackHeaderText(title),
 					"emoji": true,
 				},
 			}
@@ -801,6 +801,31 @@ func (s *SlackTarget) lookupUserID(email string) string {
 	}
 	s.remember("user:"+email, payload.User.ID)
 	return payload.User.ID
+}
+
+// slackHeaderText escapes a title for a plain-text header one character at a
+// time, stopping before the 150-character limit Slack puts on headers, so an
+// entity such as &amp; is never cut in half (upstream 2.4.0).
+func slackHeaderText(title string) string {
+	var out strings.Builder
+	count := 0
+	for _, r := range title {
+		escaped := string(r)
+		switch r {
+		case '&':
+			escaped = "&amp;"
+		case '<':
+			escaped = "&lt;"
+		case '>':
+			escaped = "&gt;"
+		}
+		if count+len([]rune(escaped)) > 150 {
+			break
+		}
+		out.WriteString(escaped)
+		count += len([]rune(escaped))
+	}
+	return out.String()
 }
 
 func init() {

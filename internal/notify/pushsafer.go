@@ -177,6 +177,7 @@ type PushSaferTarget struct {
 	targets    []string
 	sound      *int
 	vibration  *int
+	priority   *int
 	secure     bool
 }
 
@@ -196,12 +197,17 @@ func NewPushSaferTarget(target *ParsedURL) (*PushSaferTarget, error) {
 
 	sound := parsePushSaferSound(target.Query["sound"])
 	vibration := parseOptionalInt(target.Query["vibration"])
+	priority, err := pushSaferPriority(target.Query["priority"])
+	if err != nil {
+		return nil, err
+	}
 
 	return &PushSaferTarget{
 		privateKey: privateKey,
 		targets:    targets,
 		sound:      sound,
 		vibration:  vibration,
+		priority:   priority,
 		secure:     strings.EqualFold(target.Scheme, "psafers"),
 	}, nil
 }
@@ -289,6 +295,9 @@ func (p *PushSaferTarget) buildSpecWithImages(
 	if p.sound != nil {
 		values.Set("s", strconv.Itoa(*p.sound))
 	}
+	if p.priority != nil {
+		values.Set("pr", strconv.Itoa(*p.priority))
+	}
 	if p.vibration != nil {
 		values.Set("v", strconv.Itoa(*p.vibration))
 	}
@@ -350,6 +359,48 @@ func parsePushSaferSound(raw string) *int {
 		}
 	}
 	return nil
+}
+
+// pushSaferPriority reads ?priority= as upstream 2.4.0 does: an integer from
+// -2 to 2, or a name matched case-insensitively, exactly or by prefix.
+func pushSaferPriority(raw string) (*int, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	if value, err := strconv.Atoi(raw); err == nil {
+		if value < -2 || value > 2 {
+			return nil, fmt.Errorf("invalid PushSafer priority %q", raw)
+		}
+		return &value, nil
+	}
+	names := []string{"low", "medium", "normal", "high", "emergency"}
+	values := map[string]int{"low": -2, "medium": -1, "normal": 0, "high": 1, "emergency": 2}
+	if match := parseChoice(raw, names); match != "" {
+		value := values[match]
+		return &value, nil
+	}
+	return nil, fmt.Errorf("invalid PushSafer priority %q", raw)
+}
+
+// parseChoice is upstream's parse_choice: case and surrounding space
+// ignored, an exact match first, else the first choice the value prefixes.
+func parseChoice(value string, choices []string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" {
+		return ""
+	}
+	for _, choice := range choices {
+		if strings.ToLower(choice) == value {
+			return choice
+		}
+	}
+	for _, choice := range choices {
+		if strings.HasPrefix(strings.ToLower(choice), value) {
+			return choice
+		}
+	}
+	return ""
 }
 
 func init() {

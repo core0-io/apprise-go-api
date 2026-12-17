@@ -78,5 +78,12 @@
     "body": "body",
     "title": "title",
     "type": "info"
+  },
+  {
+    "body": "# Field\n```\ncode block\n```\nafter",
+    "title": "t",
+    "type": "info",
+    "name": "upstream240-inner-fences",
+    "url": "fluxer://1234567890/abcdefghijklmnopqrstuvwxyz?fields=yes&format=markdown"
   }
 ]

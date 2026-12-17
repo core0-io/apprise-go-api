@@ -34,5 +34,12 @@
     "title": "over",
     "type": "info",
     "body_format": "markdown"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-channels",
+    "url": "pushplus://token12345678901234567890123456789012?channel=app,mail&callback=https%3A%2F%2Fexample.com%2Fcb"
   }
 ]

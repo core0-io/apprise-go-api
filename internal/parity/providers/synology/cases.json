@@ -10,5 +10,19 @@
     "url": "synologys://user:pass@chat.local/token/prefix?file_url=https://example.com/file.txt&+X-Trace=abc",
     "body": "hello from python",
     "title": "apprise parity"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-escaped-fullpath",
+    "url": "synology://user:pass@chat.local/token/prefix%2Fsub%20path"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-token-query",
+    "url": "synology://user:pass@chat.local?token=abc123"
   }
 ]

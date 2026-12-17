@@ -12,5 +12,12 @@
     "body": "message",
     "title": "subject",
     "type": "warning"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-device-upper",
+    "url": "parseps://app123:master456@parse.example.com?device=IOS"
   }
 ]

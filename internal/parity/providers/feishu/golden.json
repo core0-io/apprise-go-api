@@ -28,5 +28,20 @@
         "url": "https://open.feishu.cn/open-apis/bot/v2/hook/OVERRIDE_123/"
       }
     ]
+  },
+  {
+    "name": "upstream240-markdown",
+    "requests": [
+      {
+        "body": "{\"msg_type\": \"interactive\", \"card\": {\"config\": {\"wide_screen_mode\": true}, \"header\": {\"title\": {\"tag\": \"plain_text\", \"content\": \"title\"}, \"template\": \"blue\"}, \"elements\": [{\"tag\": \"div\", \"text\": {\"tag\": \"lark_md\", \"content\": \"**bold** and `code`\"}}]}}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/TOKEN_123/"
+      }
+    ]
   }
 ]

@@ -5,5 +5,19 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-token-arg",
+    "url": "schan://?token=token123"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-sc3",
+    "url": "schan://sctp12345tABCDEFGHIJKLMNOPQRSTUV"
   }
 ]

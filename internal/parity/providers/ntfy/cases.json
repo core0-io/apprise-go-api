@@ -48,5 +48,19 @@
     "body_format": "markdown",
     "title": "Title",
     "type": "info"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-cloud-token",
+    "url": "ntfy://tk_abcdefghijklmnopqrstuvwxyz123@topic?mode=cloud&auth=token&image=no"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-cloud-basic",
+    "url": "ntfy://user:pass@topic?mode=cloud&image=no"
   }
 ]

@@ -818,6 +818,19 @@ func dynamicOverflowLimits(schema string, target *ParsedURL, base overflowLimits
 	}
 
 	switch strings.ToLower(strings.TrimSpace(schema)) {
+	case "slack":
+		// A Block Kit body is one section, which Slack caps at 3000
+		// characters; templates and workflows lay out their own payload and
+		// keep the larger limit (upstream 2.4.0).
+		plugin, err := NewSlackTarget(target)
+		if err != nil {
+			return base, false
+		}
+		if plugin.useBlocks && plugin.templatePath == "" && plugin.mode != "workflow" && plugin.mode != "trigger" {
+			base.bodyMax = 3000
+			return base, true
+		}
+		return base, false
 	case "github":
 		plugin, err := NewGitHubTarget(target)
 		if err != nil {

@@ -36,5 +36,12 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-path-token",
+    "url": "json://example.com?path=/custom/endpoint"
   }
 ]

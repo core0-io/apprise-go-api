@@ -73,5 +73,12 @@
     "body": "# Heading\n**Bold** [link](https://example.com?a=1&b=2) & `code <b>`",
     "title": "Title",
     "body_format": "markdown"
+  },
+  {
+    "body": "body",
+    "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "type": "info",
+    "name": "upstream240-mode-upper-header",
+    "url": "slack://T1JJ3T3L2/A1BRTD4JD/TIAJKDNL0AZKC0XRIDEVI7?mode=HOOK&blocks=yes&image=no&footer=no&timestamp=no"
   }
 ]

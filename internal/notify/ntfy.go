@@ -181,17 +181,15 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 		headers["Content-Type"] = contentType
 	}
 
-	if n.mode == NtfyModePrivate {
-		if n.authType == "basic" && n.user != "" {
-			pass := n.password
-			if pass == "" {
-				pass = ""
-			}
-			encoded := base64.StdEncoding.EncodeToString([]byte(n.user + ":" + pass))
-			headers["Authorization"] = "Basic " + encoded
-		} else if n.authType == "token" && n.token != "" {
+	// Credentials go to the cloud service as well as a private server
+	// (upstream 2.4.0); Basic auth is sent when a user or password is given.
+	if n.authType == "token" {
+		if n.token != "" {
 			headers["Authorization"] = "Bearer " + n.token
 		}
+	} else if n.user != "" || n.password != "" {
+		encoded := base64.StdEncoding.EncodeToString([]byte(n.user + ":" + n.password))
+		headers["Authorization"] = "Basic " + encoded
 	}
 
 	_ = notifyType

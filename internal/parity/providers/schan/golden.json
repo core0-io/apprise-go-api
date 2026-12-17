@@ -12,5 +12,33 @@
         "url": "https://sctapi.ftqq.com/token123.send"
       }
     ]
+  },
+  {
+    "name": "upstream240-token-arg",
+    "requests": [
+      {
+        "body": "title=title&desp=body",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "method": "POST",
+        "url": "https://sctapi.ftqq.com/token123.send"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-sc3",
+    "requests": [
+      {
+        "body": "title=title&desp=body",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "method": "POST",
+        "url": "https://12345.push.ft07.com/send/sctp12345tABCDEFGHIJKLMNOPQRSTUV.send"
+      }
+    ]
   }
 ]

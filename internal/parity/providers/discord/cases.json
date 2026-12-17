@@ -68,5 +68,12 @@
     "body": "body\nsecond line",
     "title": "Alert",
     "type": "success"
+  },
+  {
+    "body": "# Field\n```\ncode block\n```\nafter",
+    "title": "t",
+    "type": "info",
+    "name": "upstream240-inner-fences",
+    "url": "discord://1234567890/abcdef?fields=yes&format=markdown"
   }
 ]

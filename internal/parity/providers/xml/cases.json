@@ -22,5 +22,19 @@
     "attachments": [
       "%7Brepo%7D/internal/parity/fixtures/report.pdf"
     ]
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-get-params",
+    "url": "xml://example.com/notify?-key=value&-other=2"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-path-token",
+    "url": "xml://example.com?path=/custom/endpoint"
   }
 ]

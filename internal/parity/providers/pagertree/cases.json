@@ -5,5 +5,12 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "warning"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-upper",
+    "url": "pagertree://int_abc12345?action=CREATE&urgency=HIGH"
   }
 ]

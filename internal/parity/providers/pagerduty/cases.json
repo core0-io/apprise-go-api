@@ -26,5 +26,12 @@
     "body": "body\nsecond line",
     "title": "Alert",
     "type": "success"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-severity-upper",
+    "url": "pagerduty://routingkey@apikey/source/component?severity=CRITICAL"
   }
 ]

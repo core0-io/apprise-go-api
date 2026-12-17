@@ -98,5 +98,37 @@
         "url": "https://ntfy.sh/"
       }
     ]
+  },
+  {
+    "name": "upstream240-cloud-token",
+    "requests": [
+      {
+        "body": "{\"topic\": \"topic\", \"title\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer tk_abcdefghijklmnopqrstuvwxyz123",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://ntfy.sh/"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-cloud-basic",
+    "requests": [
+      {
+        "body": "{\"topic\": \"topic\", \"title\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjpwYXNz",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://ntfy.sh/"
+      }
+    ]
   }
 ]

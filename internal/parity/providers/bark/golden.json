@@ -44,5 +44,65 @@
         "url": "https://example.com/push"
       }
     ]
+  },
+  {
+    "name": "upstream240-level-upper",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"title\": \"title\", \"body\": \"body\", \"level\": \"timeSensitive\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/push"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-zero-volume-badge",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"title\": \"title\", \"body\": \"body\", \"badge\": 0, \"level\": \"critical\", \"volume\": 0}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/push"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-volume-out-of-range",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"title\": \"title\", \"body\": \"body\", \"level\": \"critical\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/push"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-actions",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"title\": \"title\", \"body\": \"body\", \"subtitle\": \"sub\", \"copy\": \"copied\", \"action\": \"none\", \"isArchive\": \"0\", \"id\": \"nid-1\", \"delete\": \"1\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/push"
+      }
+    ]
   }
 ]

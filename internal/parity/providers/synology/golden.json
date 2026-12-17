@@ -32,5 +32,37 @@
         "url": "https://chat.local/prefix/webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=token"
       }
     ]
+  },
+  {
+    "name": "upstream240-escaped-fullpath",
+    "requests": [
+      {
+        "body": "payload=%7B%22text%22%3A+%22title%5Cr%5Cnbody%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjpwYXNz",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://chat.local/prefix%2Fsub%20path/webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=token"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-token-query",
+    "requests": [
+      {
+        "body": "payload=%7B%22text%22%3A+%22title%5Cr%5Cnbody%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjpwYXNz",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://chat.local//webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=abc123"
+      }
+    ]
   }
 ]

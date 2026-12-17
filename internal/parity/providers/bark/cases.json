@@ -19,5 +19,33 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-level-upper",
+    "url": "bark://example.com/device1?level=TIMESENSITIVE&image=no"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-zero-volume-badge",
+    "url": "bark://example.com/device1?level=critical&volume=0&badge=0&image=no"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-volume-out-of-range",
+    "url": "bark://example.com/device1?level=critical&volume=11&image=no"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-actions",
+    "url": "bark://example.com/device1?action=none&archive=no&copy=copied&delete=yes&id=nid-1&subtitle=sub&image=no"
   }
 ]

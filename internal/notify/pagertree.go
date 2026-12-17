@@ -46,7 +46,7 @@ func NewPagerTreeTarget(target *ParsedURL) (*PagerTreeTarget, error) {
 		thirdparty = strings.TrimSpace(target.Query["tid"])
 	}
 
-	urgency := strings.TrimSpace(target.Query["urgency"])
+	urgency := strings.ToLower(strings.TrimSpace(target.Query["urgency"]))
 
 	tags := []string{}
 	if tagValue, ok := target.Query["tags"]; ok && strings.TrimSpace(tagValue) != "" {

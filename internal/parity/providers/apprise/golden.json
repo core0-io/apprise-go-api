@@ -142,5 +142,21 @@
         "url": "http://example.com/notify"
       }
     ]
+  },
+  {
+    "name": "upstream240-path-token",
+    "requests": [
+      {
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"type\": \"info\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-apprise-config-id": "ABC123"
+        },
+        "method": "POST",
+        "url": "http://example.com/notify"
+      }
+    ]
   }
 ]
