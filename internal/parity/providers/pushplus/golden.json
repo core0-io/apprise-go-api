@@ -88,5 +88,30 @@
         "url": "https://www.pushplus.plus/batchSend"
       }
     ]
+  },
+  {
+    "name": "upstream240-friends-template",
+    "requests": [
+      {
+        "body": "{\"token\": \"token12345678901234567890123456789012\", \"title\": \"t\", \"content\": \"{\\\"a\\\":1}\", \"template\": \"json\", \"channel\": \"wechat\", \"topic\": \"ops\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.pushplus.plus/send"
+      },
+      {
+        "body": "{\"token\": \"token12345678901234567890123456789012\", \"title\": \"t\", \"content\": \"{\\\"a\\\":1}\", \"template\": \"json\", \"channel\": \"wechat\", \"to\": \"alice,bob\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.pushplus.plus/send"
+      }
+    ]
   }
 ]

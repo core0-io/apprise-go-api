@@ -56,7 +56,11 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "sctapi.ftqq.com" || strings.HasSuffix(req.URL.Host, ".push.ft07.com") || strings.HasSuffix(req.URL.Host, ".max.ft07.com") {
+	if req.URL.Host == "www.pushplus.plus" {
+		// pushplus reports success in its body (upstream 2.4.0)
+		responseBody = `{"code":200,"msg":"ok","data":""}`
+		contentType = "application/json"
+	} else if req.URL.Host == "sctapi.ftqq.com" || strings.HasSuffix(req.URL.Host, ".push.ft07.com") || strings.HasSuffix(req.URL.Host, ".max.ft07.com") {
 		// ServerChan reports success in its body (upstream 2.4.0)
 		responseBody = `{"code":0,"message":"","data":{}}`
 		contentType = "application/json"

@@ -41,5 +41,12 @@
     "type": "info",
     "name": "upstream240-channels",
     "url": "pushplus://token12345678901234567890123456789012?channel=app,mail&callback=https%3A%2F%2Fexample.com%2Fcb"
+  },
+  {
+    "name": "upstream240-friends-template",
+    "url": "pushplus://token12345678901234567890123456789012/%23ops/@alice/@bob?template=JSON",
+    "body": "{\"a\":1}",
+    "title": "t",
+    "type": "info"
   }
 ]

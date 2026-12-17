@@ -1,172 +1,268 @@
 package notify
 
 import (
-	"cmp"
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
+	"regexp"
 	"strings"
 )
 
-const pushplusURL = "https://www.pushplus.plus/send"
-
+// upstream 2.4.0: more channels, several at once (comma-separated, sent to
+// batchSend), friends (@user, ten per request) beside topics, templates and
+// a delivery callback. Success is code 200 in the JSON body.
 const (
+	pushplusURL      = "https://www.pushplus.plus/send"
+	pushplusBatchURL = "https://www.pushplus.plus/batchSend"
+
 	pushplusChannelWeChat  = "wechat"
 	pushplusChannelWebhook = "webhook"
 	pushplusChannelWeCom   = "cp"
-	pushplusChannelMail    = "mail"
-	pushplusChannelSMS     = "sms"
 
 	pushplusDefaultTemplate = "html"
 )
 
-var pushplusChannels = map[string]struct{}{
-	pushplusChannelWeChat:  {},
-	pushplusChannelWebhook: {},
-	pushplusChannelWeCom:   {},
-	pushplusChannelMail:    {},
-	pushplusChannelSMS:     {},
-}
+var pushplusChannels = []string{"wechat", "app", "extension", "webhook", "clawbot", "cmcc", "qq", "cp", "mail", "sms", "voice"}
 
-// pushplusFormatTemplates maps an Apprise notify format onto the server side
-// rendering hint PushPlus expects.
+var pushplusTemplates = []string{"json", "cloudMonitor", "jenkins", "route", "pay"}
+
 var pushplusFormatTemplates = map[string]string{
 	"html":     "html",
 	"markdown": "markdown",
 	"text":     "txt",
 }
 
+var (
+	pushplusTokenRe = regexp.MustCompile(`(?i)^[a-z0-9_-]{32,64}$`)
+	pushplusTopicRe = regexp.MustCompile(`(?i)^[a-z0-9_-]{1,50}$`)
+)
+
 type PushplusTarget struct {
 	deliveryTracker
-	token    string
-	topics   []string
-	channel  string
-	webhook  string
-	template string
+	token       string
+	topics      []string
+	friends     []string
+	channel     string
+	option      string
+	template    string
+	callbackURL string
 }
 
 func NewPushplusTarget(target *ParsedURL) (*PushplusTarget, error) {
 	token := target.Host
-	if rawToken, ok := target.Query["token"]; ok && rawToken != "" {
-		token = rawToken
+	if raw := target.Query["token"]; raw != "" {
+		token = raw
 	}
-	if token == "" {
-		return nil, fmt.Errorf("missing token")
+	if !pushplusTokenRe.MatchString(token) {
+		return nil, fmt.Errorf("invalid pushplus token")
 	}
 
-	topics := splitPath(target.Path)
+	entries := splitPath(target.Path)
 	for _, key := range []string{"to", "topic"} {
+		if raw := target.Query[key]; raw != "" {
+			entries = append(entries, parseDelimitedList(raw)...)
+		}
+	}
+	t := &PushplusTarget{token: token}
+	for _, entry := range sortedUniqueTargets(entries) {
+		switch {
+		case strings.HasPrefix(entry, "@"):
+			if user := strings.TrimSpace(entry[1:]); pushplusTopicRe.MatchString(user) {
+				t.friends = append(t.friends, user)
+			}
+		case strings.HasPrefix(entry, "#"):
+			if topic := strings.TrimSpace(entry[1:]); pushplusTopicRe.MatchString(topic) {
+				t.topics = append(t.topics, topic)
+			}
+		case pushplusTopicRe.MatchString(entry):
+			t.topics = append(t.topics, entry)
+		}
+	}
+
+	for _, key := range []string{"option", "webhook", "name"} {
 		if raw := strings.TrimSpace(target.Query[key]); raw != "" {
-			topics = append(topics, parseDelimitedList(raw)...)
+			t.option = raw
+			break
+		}
+	}
+	rawChannel := target.Query["channel"]
+	if rawChannel == "" {
+		rawChannel = target.Query["mode"]
+	}
+	if user := strings.TrimSpace(target.User); user != "" {
+		if t.option == "" {
+			t.option = user
+		}
+		if rawChannel == "" {
+			rawChannel = pushplusChannelWebhook
 		}
 	}
 
-	// The webhook name may be supplied either as ?name= or as the user
-	// portion of the URL, which also implies the webhook channel.
-	webhook := strings.TrimSpace(target.Query["name"])
-	if webhook == "" {
-		webhook = strings.TrimSpace(target.User)
+	var channels []string
+	for _, raw := range parseDelimitedListUnsorted(rawChannel) {
+		channel := strings.ToLower(raw)
+		if channel == "wecom" {
+			channel = pushplusChannelWeCom
+		}
+		if !containsString(pushplusChannels, channel) {
+			return nil, fmt.Errorf("invalid pushplus channel %q", raw)
+		}
+		channels = append(channels, channel)
+	}
+	switch {
+	case len(channels) > 0:
+		t.channel = strings.Join(channels, ",")
+	case strings.EqualFold(target.Scheme, "wecom"):
+		t.channel = pushplusChannelWeCom
+	default:
+		t.channel = pushplusChannelWeChat
 	}
 
-	channel := ""
-	// wecom:// is an alias that pins the channel to WeCom.
-	if strings.EqualFold(target.Scheme, "wecom") {
-		channel = pushplusChannelWeCom
-	}
-	if raw := strings.TrimSpace(cmp.Or(target.Query["channel"], target.Query["mode"])); raw != "" {
-		candidate := strings.ToLower(raw)
-		if candidate == "wecom" {
-			candidate = pushplusChannelWeCom
-		}
-		if _, ok := pushplusChannels[candidate]; ok {
-			channel = candidate
-		}
-	}
-	if channel == "" {
-		channel = pushplusChannelWeChat
-		if strings.TrimSpace(target.User) != "" {
-			channel = pushplusChannelWebhook
-		}
-	}
-
-	template := pushplusDefaultTemplate
+	t.template = pushplusDefaultTemplate
 	if mapped, ok := pushplusFormatTemplates[normalizeNotifyFormat(targetNotifyFormat(target))]; ok {
-		template = mapped
+		t.template = mapped
 	}
+	if raw := strings.TrimSpace(target.Query["template"]); raw != "" {
+		named := ""
+		for _, candidate := range pushplusTemplates {
+			if strings.EqualFold(candidate, raw) {
+				named = candidate
+			}
+		}
+		if named == "" {
+			return nil, fmt.Errorf("invalid pushplus template %q", raw)
+		}
+		t.template = named
+	}
+	for _, key := range []string{"callbackurl", "callback"} {
+		if raw := strings.TrimSpace(target.Query[key]); raw != "" {
+			t.callbackURL = raw
+		}
+	}
+	return t, nil
+}
 
-	return &PushplusTarget{
-		token:    token,
-		topics:   topics,
-		channel:  channel,
-		webhook:  webhook,
-		template: template,
+func containsString(list []string, value string) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+// delivery is one request: its payload addition and its delivery key.
+type pushplusDelivery struct {
+	key   string
+	field string
+	value string
+}
+
+func (p *PushplusTarget) deliveries() []pushplusDelivery {
+	var out []pushplusDelivery
+	for _, topic := range p.topics {
+		out = append(out, pushplusDelivery{key: topic, field: "topic", value: topic})
+	}
+	for i := 0; i < len(p.friends); i += 10 {
+		batch := strings.Join(p.friends[i:min(i+10, len(p.friends))], ",")
+		out = append(out, pushplusDelivery{key: "@" + batch, field: "to", value: batch})
+	}
+	if len(out) == 0 {
+		out = append(out, pushplusDelivery{key: "\x00none"})
+	}
+	return out
+}
+
+func (p *PushplusTarget) requestFor(body, title string, d pushplusDelivery) (RequestSpec, error) {
+	if title == "" {
+		title = body
+	}
+	payload := map[string]any{
+		"token":    p.token,
+		"title":    title,
+		"content":  body,
+		"template": p.template,
+		"channel":  p.channel,
+	}
+	if p.option != "" {
+		payload["option"] = p.option
+		if p.channel == pushplusChannelWebhook {
+			payload["webhook"] = p.option
+		}
+	}
+	if p.callbackURL != "" {
+		payload["callbackUrl"] = p.callbackURL
+	}
+	if d.field != "" {
+		payload[d.field] = d.value
+	}
+	var data bytes.Buffer
+	enc := json.NewEncoder(&data)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(payload); err != nil {
+		return RequestSpec{}, err
+	}
+	endpoint := pushplusURL
+	if strings.Contains(p.channel, ",") {
+		endpoint = pushplusBatchURL
+	}
+	return RequestSpec{
+		Method: "POST",
+		URL:    endpoint,
+		Headers: map[string]string{
+			"User-Agent":   "Apprise",
+			"Accept":       "*/*",
+			"Content-Type": "application/json",
+		},
+		Body: strings.TrimRight(data.String(), "\n"),
 	}, nil
 }
 
-func (p *PushplusTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
-	return p.buildRequests(body, title, notifyType)[0], nil
+func (p *PushplusTarget) BuildRequest(body, title string, _ NotifyType) (RequestSpec, error) {
+	return p.requestFor(body, title, p.deliveries()[0])
 }
 
-func (p *PushplusTarget) Send(body, title string, notifyType NotifyType) error {
-	// Upstream keeps going after a failed target; see sendOutcome.
+func (p *PushplusTarget) Send(body, title string, _ NotifyType) error {
 	var outcome sendOutcome
-	for deliveryIndex0, spec := range p.buildRequests(body, title, notifyType) {
-		outcome.record(p.sendTrackedRequestFor(spec, "Send:0", body, title, notifyType, deliveryIndex0))
+	for _, d := range p.deliveries() {
+		if p.isDelivered(d.key) {
+			continue
+		}
+		spec, err := p.requestFor(body, title, d)
+		if err == nil {
+			err = pushplusPost(spec)
+		}
+		outcome.record(err)
+		if err == nil {
+			p.markDelivered(d.key)
+		}
 	}
-
 	return outcome.err()
 }
 
-// buildRequests returns one request per group topic, or a single personal
-// notification when no topic is configured.
-func (p *PushplusTarget) buildRequests(body, title string, notifyType NotifyType) []RequestSpec {
-	_ = notifyType
-
-	resolvedTitle := title
-	if resolvedTitle == "" {
-		resolvedTitle = body
+// pushplusPost succeeds on a 200 whose JSON body reports code 200.
+func pushplusPost(spec RequestSpec) error {
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return err
 	}
-
-	headers := map[string]string{
-		"User-Agent":   "Apprise",
-		"Accept":       "*/*",
-		"Content-Type": "application/json",
+	resp, err := httpClient().Do(req)
+	if err != nil {
+		return err
 	}
-
-	topics := p.topics
-	if len(topics) == 0 {
-		topics = []string{""}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: resp.StatusCode}
 	}
-
-	specs := make([]RequestSpec, 0, len(topics))
-	for _, topic := range topics {
-		payload := map[string]any{
-			"token":    p.token,
-			"title":    resolvedTitle,
-			"content":  body,
-			"template": p.template,
-			"channel":  p.channel,
-		}
-		if topic != "" {
-			payload["topic"] = topic
-		}
-		if p.channel == pushplusChannelWebhook && p.webhook != "" {
-			payload["webhook"] = p.webhook
-		}
-
-		data, err := json.Marshal(payload)
-		if err != nil {
-			continue
-		}
-
-		specs = append(specs, RequestSpec{
-			Method:  "POST",
-			URL:     pushplusURL,
-			Headers: headers,
-			Body:    string(data),
-		})
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	var content map[string]any
+	_ = json.Unmarshal(raw, &content)
+	if code, ok := content["code"].(float64); !ok || code != 200 {
+		return fmt.Errorf("pushplus rejected the notification (code %v)", content["code"])
 	}
-
-	return specs
+	return nil
 }
 
 func init() {
