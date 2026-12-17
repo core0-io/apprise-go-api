@@ -178,5 +178,90 @@
         "url": "https://discord.com/api/webhooks/1234567890/abcdef"
       }
     ]
+  },
+  {
+    "name": "upstream240-many-fields",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"title\": \"t\", \"description\": \"intro\", \"color\": 3843043, \"fields\": [{\"name\": \"H0\", \"value\": \"```md\\nline 0\\n```\"}, {\"name\": \"H1\", \"value\": \"```md\\nline 1\\n```\"}, {\"name\": \"H2\", \"value\": \"```md\\nline 2\\n```\"}, {\"name\": \"H3\", \"value\": \"```md\\nline 3\\n```\"}, {\"name\": \"H4\", \"value\": \"```md\\nline 4\\n```\"}, {\"name\": \"H5\", \"value\": \"```md\\nline 5\\n```\"}, {\"name\": \"H6\", \"value\": \"```md\\nline 6\\n```\"}, {\"name\": \"H7\", \"value\": \"```md\\nline 7\\n```\"}, {\"name\": \"H8\", \"value\": \"```md\\nline 8\\n```\"}, {\"name\": \"H9\", \"value\": \"```md\\nline 9\\n```\"}]}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      },
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"title\": \"t\", \"description\": \"\", \"color\": 3843043, \"fields\": [{\"name\": \"H10\", \"value\": \"```md\\nline 10\\n```\"}, {\"name\": \"H11\", \"value\": \"```md\\nline 11\\n```\"}]}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-footer-image-url",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"title\": \"Title\", \"description\": \"Intro text\", \"color\": 3843043, \"url\": \"https://example.com\", \"footer\": {\"text\": \"Apprise Notifications\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-logo.png\"}, \"thumbnail\": {\"url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"height\": 256, \"width\": 256}, \"fields\": [{\"name\": \"Sec\", \"value\": \"```md\\nbody\\n```\"}]}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-ping-text",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"allow_mentions\": {\"parse\": [], \"users\": [\"123\"], \"roles\": []}, \"content\": \"t\\r\\nhello\\ud83d\\udc49 <@123>\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-ping-embed",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"allow_mentions\": {\"parse\": [], \"users\": [], \"roles\": [\"456\"]}, \"content\": \"\\ud83d\\udc49 <@&456>\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"title\": \"Title\", \"description\": \"hi <@&456> there\", \"color\": 3843043}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-fields-off",
+    "requests": [
+      {
+        "body": "{\"tts\": false, \"wait\": true, \"avatar_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-256x256.png\", \"embeds\": [{\"author\": {\"name\": \"Apprise\", \"url\": \"https://github.com/unraid/apprise-go\"}, \"title\": \"t\", \"description\": \"# A\\nb\", \"color\": 3843043, \"footer\": {\"text\": \"Apprise Notifications\"}}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1234567890/abcdef"
+      }
+    ]
   }
 ]

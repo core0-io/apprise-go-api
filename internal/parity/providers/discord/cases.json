@@ -70,10 +70,45 @@
     "type": "success"
   },
   {
-    "body": "# Field\n```\ncode block\n```\nafter",
     "title": "t",
     "type": "info",
     "name": "upstream240-inner-fences",
-    "url": "discord://1234567890/abcdef?fields=yes&format=markdown"
+    "url": "discord://1234567890/abcdef?fields=yes&format=markdown",
+    "body": "# Field\n```\ncode block\n```\nafter"
+  },
+  {
+    "title": "t",
+    "type": "info",
+    "name": "upstream240-many-fields",
+    "url": "discord://1234567890/abcdef?format=markdown",
+    "body": "intro\n# H0\nline 0\n# H1\nline 1\n# H2\nline 2\n# H3\nline 3\n# H4\nline 4\n# H5\nline 5\n# H6\nline 6\n# H7\nline 7\n# H8\nline 8\n# H9\nline 9\n# H10\nline 10\n# H11\nline 11"
+  },
+  {
+    "title": "Title",
+    "type": "info",
+    "name": "upstream240-footer-image-url",
+    "url": "discord://1234567890/abcdef?footer=yes&image=yes&url=https%3A%2F%2Fexample.com",
+    "body": "Intro text\n# Sec\nbody"
+  },
+  {
+    "title": "t",
+    "type": "info",
+    "name": "upstream240-ping-text",
+    "url": "discord://1234567890/abcdef?ping=%3C%40123%3E",
+    "body": "hello"
+  },
+  {
+    "title": "Title",
+    "type": "info",
+    "name": "upstream240-ping-embed",
+    "url": "discord://1234567890/abcdef?format=markdown",
+    "body": "hi <@&456> there"
+  },
+  {
+    "title": "t",
+    "type": "info",
+    "name": "upstream240-fields-off",
+    "url": "discord://1234567890/abcdef?format=markdown&fields=no&footer=yes&footer_logo=no",
+    "body": "# A\nb"
   }
 ]
