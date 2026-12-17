@@ -441,4 +441,7 @@ var providerBuilders = map[string]buildTargetFunc{
 	"xml": func(parsed *notify.ParsedURL) (requestSender, error) {
 		return notify.NewXMLTarget(parsed)
 	},
+	"callmemcp": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewCallMeMCPTarget(parsed)
+	},
 }

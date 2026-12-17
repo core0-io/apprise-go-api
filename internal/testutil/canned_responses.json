@@ -1,0 +1,4 @@
+[
+  {"_": "Replies both request captures give, checked before their own chains. host is exact, or *.suffix; path is a prefix."},
+  {"host": "callmemcp.com", "path": "/text", "body": "{\"delivered\": true}"}
+]

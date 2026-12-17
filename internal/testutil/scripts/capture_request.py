@@ -14,6 +14,23 @@ from urllib.parse import parse_qs, urlparse
 import requests
 
 
+
+_SHARED_CANNED = None
+
+
+def _shared_canned_response(hostname, path):
+    """A reply from internal/testutil/canned_responses.json, shared
+    with the Go capture so both take the same branch."""
+    global _SHARED_CANNED
+    if _SHARED_CANNED is None:
+        from pathlib import Path as _Path
+        _SHARED_CANNED = [e for e in json.loads((_Path(__file__).resolve().parents[1] / "canned_responses.json").read_text()) if "host" in e]
+    for entry in _SHARED_CANNED:
+        host = entry["host"]
+        if (hostname == host or (host.startswith("*.") and hostname.endswith(host[1:]))) and path.startswith(entry.get("path", "")):
+            return entry["body"]
+    return None
+
 def ensure_yaml():
     try:
         import yaml  # noqa: F401
@@ -710,7 +727,11 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
+        canned = _shared_canned_response(hostname, parsed.path)
+        if canned is not None:
+            response._content = canned.encode("utf-8")
+            response.headers["Content-Type"] = "application/json"
+        elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
             response._content = b'{"passwordSalt":"account-salt"}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/org/integration/keys":
             response._content = b'{"scopes":["send"],"enabled":true,"adminPubkeyB64":"AerU8GDWMVAxAcpQ88ahb7m9EYA4tcfGPXJC9BCq5FI=","wrappedKeys":[{"version":1,"blob":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXWxla8h7qzwxygjDwKeivC0WidcuECuOTsRO4F9p1yETzfCJfL2TJjk9J12Rabt9U"}]}'

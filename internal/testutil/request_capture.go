@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -56,7 +59,9 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "www.pushplus.plus" {
+	if canned, ok := cannedResponse(req.URL.Hostname(), req.URL.Path); ok {
+		responseBody, contentType = canned, "application/json"
+	} else if req.URL.Host == "www.pushplus.plus" {
 		// pushplus reports success in its body (upstream 2.4.0)
 		responseBody = `{"code":200,"msg":"ok","data":""}`
 		contentType = "application/json"
@@ -420,4 +425,33 @@ func FailNextRequests(count int) func() {
 	failBudget.Store(int64(count))
 
 	return func() { failBudget.Store(0) }
+}
+
+// cannedResponses are the replies in canned_responses.json, shared with the
+// Python capture.
+var cannedResponses = sync.OnceValue(func() []map[string]string {
+	_, file, _, _ := runtime.Caller(0)
+	raw, err := os.ReadFile(filepath.Join(filepath.Dir(file), "canned_responses.json"))
+	if err != nil {
+		panic(err)
+	}
+	var entries []map[string]string
+	if err := json.Unmarshal(raw, &entries); err != nil {
+		panic(err)
+	}
+	return entries
+})
+
+func cannedResponse(host, path string) (string, bool) {
+	for _, entry := range cannedResponses() {
+		want, ok := entry["host"]
+		if !ok {
+			continue
+		}
+		hostMatches := host == want || (strings.HasPrefix(want, "*.") && strings.HasSuffix(host, want[1:]))
+		if hostMatches && strings.HasPrefix(path, entry["path"]) {
+			return entry["body"], true
+		}
+	}
+	return "", false
 }

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "default",
+    "url": "callmemcp://5551234567",
+    "body": "body",
+    "title": "title",
+    "type": "info"
+  },
+  {
+    "name": "to-separators",
+    "url": "callmemcp://?to=(555)%20123-4567",
+    "body": "hello",
+    "title": "",
+    "type": "warning"
+  }
+]

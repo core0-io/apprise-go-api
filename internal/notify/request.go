@@ -1,6 +1,8 @@
 package notify
 
 import (
+	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 )
@@ -81,4 +83,35 @@ func sendStatusIn(spec RequestSpec, ok ...int) error {
 		}
 	}
 	return &HTTPStatusError{StatusCode: resp.StatusCode}
+}
+
+// sendJSONExpect sends spec, requires one of okStatuses, then hands the JSON
+// reply (nil when it is not a JSON object) to check, for providers whose
+// upstream reads the reply to decide success (for the 2.4.0 port).
+func sendJSONExpect(spec RequestSpec, okStatuses []int, check func(map[string]any) error) error {
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	resp, err := httpClient().Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	ok := false
+	for _, code := range okStatuses {
+		ok = ok || resp.StatusCode == code
+	}
+	if !ok {
+		return &HTTPStatusError{StatusCode: resp.StatusCode}
+	}
+	if check == nil {
+		return nil
+	}
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	var content map[string]any
+	if json.Unmarshal(raw, &content) != nil {
+		content = nil
+	}
+	return check(content)
 }

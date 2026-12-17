@@ -1042,4 +1042,5 @@ var targetBuilders = map[string]buildTargetFunc{
 	"zulip": func(parsed *ParsedURL) (Sender, error) {
 		return NewZulipTarget(parsed)
 	},
+	"callmemcp": func(p *ParsedURL) (Sender, error) { return NewCallMeMCPTarget(p) },
 }

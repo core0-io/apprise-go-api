@@ -38,4 +38,5 @@ var smsSchemas = map[string]struct{}{
 	"twilio":     {},
 	"voipms":     {},
 	"vonage":     {},
+	"callmemcp":  {},
 }
