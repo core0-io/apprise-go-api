@@ -1047,4 +1047,7 @@ var targetBuilders = map[string]buildTargetFunc{
 	"notifly":   func(p *ParsedURL) (Sender, error) { return NewNotiflyTarget(p) },
 	"notifyapp": func(p *ParsedURL) (Sender, error) { return NewNotifyAppTarget(p) },
 	"infobip":   func(p *ParsedURL) (Sender, error) { return NewInfobipTarget(p) },
+	"anypush":   func(p *ParsedURL) (Sender, error) { return NewAnypushTarget(p) },
+	"telesign":  func(p *ParsedURL) (Sender, error) { return NewTelesignTarget(p) },
+	"nextmsg":   func(p *ParsedURL) (Sender, error) { return NewNextMsgTarget(p) },
 }

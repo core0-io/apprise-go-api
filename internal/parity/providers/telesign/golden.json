@@ -1,0 +1,45 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "phone_number=15551234567&message=title%0D%0Abody&message_type=ARN",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic Y3VzdDEyMzphcGlrZXk0NTY=",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      },
+      {
+        "body": "phone_number=15557654321&message=title%0D%0Abody&message_type=ARN",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic Y3VzdDEyMzphcGlrZXk0NTY=",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      }
+    ]
+  },
+  {
+    "name": "options",
+    "requests": [
+      {
+        "body": "phone_number=15551234567&message=title%0D%0Abody&message_type=OTP&sender_id=Acme",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic Y3VzdDEyMzprMQ==",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      }
+    ]
+  }
+]

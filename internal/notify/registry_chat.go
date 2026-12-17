@@ -55,4 +55,5 @@ var chatSchemas = map[string]struct{}{
 	"tweet":      {},
 	"twitter":    {},
 	"x":          {},
+	"nextmsg":    {},
 }

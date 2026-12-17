@@ -1,0 +1,72 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "{\"message\": \"**title**\\nbody\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      }
+    ]
+  },
+  {
+    "name": "channels",
+    "requests": [
+      {
+        "body": "{\"message\": \"**T\\\\*i\\\\~tle**\\nbody\", \"channel\": \"alerts\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      },
+      {
+        "body": "{\"message\": \"**T\\\\*i\\\\~tle**\\nbody\", \"channel\": \"ops\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      },
+      {
+        "body": "{\"message\": \"**T\\\\*i\\\\~tle**\\nbody\", \"channel\": \"team\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      }
+    ]
+  },
+  {
+    "name": "markdown",
+    "requests": [
+      {
+        "body": "{\"message\": \"a.b \\\\* c\", \"channel\": \"ops\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      }
+    ]
+  }
+]

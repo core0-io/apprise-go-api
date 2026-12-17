@@ -1,0 +1,16 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "anypush://abcdefghijklmnopqrstuvwx"
+  },
+  {
+    "body": "body",
+    "title": "",
+    "type": "info",
+    "name": "options",
+    "url": "anypush://?token=ABCDEFGHIJKLMNOPQRSTUVWX&priority=URG&url=https%3A%2F%2Fexample.com"
+  }
+]

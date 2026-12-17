@@ -40,4 +40,5 @@ var smsSchemas = map[string]struct{}{
 	"vonage":     {},
 	"callmemcp":  {},
 	"infobip":    {},
+	"telesign":   {},
 }

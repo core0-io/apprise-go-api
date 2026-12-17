@@ -456,4 +456,13 @@ var providerBuilders = map[string]buildTargetFunc{
 	"infobip": func(parsed *notify.ParsedURL) (requestSender, error) {
 		return notify.NewInfobipTarget(parsed)
 	},
+	"anypush": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewAnypushTarget(parsed)
+	},
+	"telesign": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewTelesignTarget(parsed)
+	},
+	"nextmsg": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewNextMsgTarget(parsed)
+	},
 }

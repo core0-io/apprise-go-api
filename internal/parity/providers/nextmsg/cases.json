@@ -1,0 +1,24 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "nextmsg://nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+    "body": "body",
+    "title": "T*i~tle",
+    "type": "info",
+    "name": "channels",
+    "url": "nextmsg://nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef/ops/Alerts?to=team"
+  },
+  {
+    "body": "a\\.b \\* c",
+    "title": "",
+    "type": "info",
+    "name": "markdown",
+    "url": "nextmsg://nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef/ops",
+    "body_format": "markdown"
+  }
+]
