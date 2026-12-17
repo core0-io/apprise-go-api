@@ -1,28 +1,41 @@
 package notify
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 )
 
-const serverChanURL = "https://sctapi.ftqq.com/%s.send"
+// ServerChan has three services, told apart by the token's prefix
+// (upstream 2.4.0): Turbo (sctapi.ftqq.com), ServerChan3 (sctp<uid>t...) and
+// ServerChan Max (scx-<uid>-...), the latter two on a per-user host.
+const (
+	serverChanURL    = "https://sctapi.ftqq.com/%s.send"
+	serverChanSC3URL = "https://%s.push.ft07.com/send/%s.send"
+	serverChanMaxURL = "https://%s.max.ft07.com/%s.send"
+)
+
+var (
+	serverChanTokenRe = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
+	serverChanMaxRe   = regexp.MustCompile(`^scx-([1-9][0-9]{0,19})-(.+)$`)
+	serverChanSC3Re   = regexp.MustCompile(`^sctp([0-9]{1,63})t(.+)$`)
+)
 
 type ServerChanTarget struct {
-	token string
+	token     string
+	notifyURL string
 }
-
-// serverChanTokenRe mirrors upstream's token regex.
-var serverChanTokenRe = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
 
 func NewServerChanTarget(target *ParsedURL) (*ServerChanTarget, error) {
 	token := target.Host
-	if token == "" {
-		segments := splitPath(target.Path)
-		if len(segments) > 0 {
-			token = segments[0]
-		}
+	if raw := target.Query["token"]; raw != "" {
+		token = raw
 	}
+	token = strings.TrimSpace(token)
 	if token == "" {
 		return nil, fmt.Errorf("missing token")
 	}
@@ -30,7 +43,23 @@ func NewServerChanTarget(target *ParsedURL) (*ServerChanTarget, error) {
 		return nil, fmt.Errorf("invalid serverchan api token: %q", token)
 	}
 
-	return &ServerChanTarget{token: token}, nil
+	notifyURL := fmt.Sprintf(serverChanURL, token)
+	switch {
+	case strings.HasPrefix(token, "scx-"):
+		match := serverChanMaxRe.FindStringSubmatch(token)
+		if match == nil {
+			return nil, fmt.Errorf("invalid ServerChan Max api token")
+		}
+		notifyURL = fmt.Sprintf(serverChanMaxURL, match[1], token)
+	case strings.HasPrefix(token, "sctp"):
+		match := serverChanSC3Re.FindStringSubmatch(token)
+		if match == nil {
+			return nil, fmt.Errorf("invalid ServerChan3 api token")
+		}
+		notifyURL = fmt.Sprintf(serverChanSC3URL, match[1], token)
+	}
+
+	return &ServerChanTarget{token: token, notifyURL: notifyURL}, nil
 }
 
 func (s *ServerChanTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -47,19 +76,40 @@ func (s *ServerChanTarget) BuildRequest(body, title string, notifyType NotifyTyp
 
 	return RequestSpec{
 		Method:  "POST",
-		URL:     fmt.Sprintf(serverChanURL, s.token),
+		URL:     s.notifyURL,
 		Headers: headers,
 		Body:    values.Encode(),
 	}, nil
 }
 
+// Send succeeds on a 200 whose JSON body reports code 0; ServerChan answers
+// 200 for some failures, which only the code distinguishes (upstream 2.4.0).
 func (s *ServerChanTarget) Send(body, title string, notifyType NotifyType) error {
 	spec, err := s.BuildRequest(body, title, notifyType)
 	if err != nil {
 		return err
 	}
-
-	return SendRequest(spec)
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	resp, err := httpClient().Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: resp.StatusCode}
+	}
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	var content map[string]any
+	if json.Unmarshal(raw, &content) != nil {
+		content = nil
+	}
+	if code, ok := content["code"].(float64); !ok || code != 0 {
+		return fmt.Errorf("serverchan rejected the notification (code %v)", content["code"])
+	}
+	return nil
 }
 
 func init() {

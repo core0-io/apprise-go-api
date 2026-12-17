@@ -40,5 +40,19 @@
         "url": "https://12345.push.ft07.com/send/sctp12345tABCDEFGHIJKLMNOPQRSTUV.send"
       }
     ]
+  },
+  {
+    "name": "upstream240-max",
+    "requests": [
+      {
+        "body": "title=title&desp=body",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "method": "POST",
+        "url": "https://42.max.ft07.com/scx-42-abcdefTOKEN.send"
+      }
+    ]
   }
 ]

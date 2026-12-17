@@ -19,5 +19,12 @@
     "type": "info",
     "name": "upstream240-sc3",
     "url": "schan://sctp12345tABCDEFGHIJKLMNOPQRSTUV"
+  },
+  {
+    "name": "upstream240-max",
+    "url": "schan://scx-42-abcdefTOKEN",
+    "body": "body",
+    "title": "title",
+    "type": "info"
   }
 ]
