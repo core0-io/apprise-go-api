@@ -78,9 +78,19 @@ type BarkTarget struct {
 	click        string
 	icon         string
 	call         bool
-	badge        int
-	volume       int
+	badge        *int
+	volume       *int
 	notifyFormat string
+
+	// upstream 2.4.0: tap action, archiving, expiry and replacing or
+	// deleting an earlier notification by its id
+	subtitle       string
+	copyText       string
+	action         string
+	archive        *bool
+	ttl            int
+	notificationID string
+	delete         bool
 
 	// encryptionKey switches the wire payload to Bark's AES-GCM envelope.
 	encryptionKey string
@@ -100,8 +110,32 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 	sound := matchBarkSound(target.Query["sound"])
 	level := matchBarkLevel(target.Query["level"])
 
-	badge := parseIntInRange(target.Query["badge"], 0, 1<<31-1)
-	volume := parseIntInRange(target.Query["volume"], 0, 10)
+	// 0 is a value for both (upstream 2.4.0 sends badge=0 and volume=0);
+	// anything unparsable or out of range is dropped, not refused.
+	badge := barkOptionalInt(target.Query["badge"], 0, 1<<31-1)
+	volume := barkOptionalInt(target.Query["volume"], 0, 10)
+
+	action := ""
+	if raw := strings.TrimSpace(target.Query["action"]); raw != "" {
+		action = strings.ToLower(raw)
+		if action != "alert" && action != "none" {
+			return nil, fmt.Errorf("invalid Bark action %q", raw)
+		}
+	}
+	var archive *bool
+	if raw := target.Query["archive"]; raw != "" {
+		value := parseBool(raw, true)
+		archive = &value
+	}
+	ttl := 0
+	if value, err := strconv.Atoi(strings.TrimSpace(target.Query["ttl"])); err == nil && value >= 1 {
+		ttl = value
+	}
+	notificationID := strings.TrimSpace(target.Query["id"])
+	deleteNotification := parseBool(target.Query["delete"], false)
+	if deleteNotification && notificationID == "" {
+		return nil, fmt.Errorf("a Bark notification can only be deleted by its id")
+	}
 
 	// Encryption is off unless an encryption key was explicitly given.
 	// AES-GCM only accepts 128/192/256-bit (16/24/32 byte) ASCII keys.
@@ -123,24 +157,31 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 	// of a configuration file behaving identically either way. The guard
 	// lives on the send path instead.
 	return &BarkTarget{
-		targets:       targets,
-		host:          target.Host,
-		port:          target.Port,
-		secure:        strings.ToLower(target.Scheme) == "barks",
-		user:          target.User,
-		password:      target.Password,
-		includeImage:  includeImage,
-		sound:         sound,
-		category:      strings.TrimSpace(target.Query["category"]),
-		group:         strings.TrimSpace(target.Query["group"]),
-		level:         level,
-		click:         strings.TrimSpace(target.Query["click"]),
-		icon:          strings.TrimSpace(target.Query["icon"]),
-		call:          parseBool(target.Query["call"], false),
-		badge:         badge,
-		volume:        volume,
-		notifyFormat:  normalizeNotifyFormat(targetNotifyFormat(target)),
-		encryptionKey: encryptionKey,
+		targets:        targets,
+		host:           target.Host,
+		port:           target.Port,
+		secure:         strings.ToLower(target.Scheme) == "barks",
+		user:           target.User,
+		password:       target.Password,
+		includeImage:   includeImage,
+		sound:          sound,
+		category:       strings.TrimSpace(target.Query["category"]),
+		group:          strings.TrimSpace(target.Query["group"]),
+		level:          level,
+		click:          strings.TrimSpace(target.Query["click"]),
+		icon:           strings.TrimSpace(target.Query["icon"]),
+		call:           parseBool(target.Query["call"], false),
+		badge:          badge,
+		volume:         volume,
+		subtitle:       strings.TrimSpace(target.Query["subtitle"]),
+		copyText:       target.Query["copy"],
+		action:         action,
+		archive:        archive,
+		ttl:            ttl,
+		notificationID: notificationID,
+		delete:         deleteNotification,
+		notifyFormat:   normalizeNotifyFormat(targetNotifyFormat(target)),
+		encryptionKey:  encryptionKey,
 	}, nil
 }
 
@@ -202,8 +243,8 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 	if b.click != "" {
 		pairs = append(pairs, jsonPair{"url", b.click})
 	}
-	if b.badge > 0 {
-		pairs = append(pairs, jsonPair{"badge", b.badge})
+	if b.badge != nil {
+		pairs = append(pairs, jsonPair{"badge", *b.badge})
 	}
 	if b.level != "" {
 		pairs = append(pairs, jsonPair{"level", b.level})
@@ -214,11 +255,36 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 	if b.group != "" {
 		pairs = append(pairs, jsonPair{"group", b.group})
 	}
-	if b.volume > 0 {
-		pairs = append(pairs, jsonPair{"volume", b.volume})
+	if b.volume != nil {
+		pairs = append(pairs, jsonPair{"volume", *b.volume})
 	}
 	if b.call {
 		pairs = append(pairs, jsonPair{"call", 1})
+	}
+	if b.subtitle != "" {
+		pairs = append(pairs, jsonPair{"subtitle", b.subtitle})
+	}
+	if b.copyText != "" {
+		pairs = append(pairs, jsonPair{"copy", b.copyText})
+	}
+	if b.action != "" {
+		pairs = append(pairs, jsonPair{"action", b.action})
+	}
+	if b.archive != nil {
+		pairs = append(pairs, jsonPair{"isArchive", map[bool]string{true: "1", false: "0"}[*b.archive]})
+	}
+	if b.ttl > 0 {
+		pairs = append(pairs, jsonPair{"ttl", strconv.Itoa(b.ttl)})
+	}
+	// The id and delete flag route the request, so they stay readable
+	// beside an encrypted envelope (upstream's routing dict).
+	routing := map[string]any{}
+	if b.notificationID != "" {
+		routing["id"] = b.notificationID
+		pairs = append(pairs, jsonPair{"id", b.notificationID})
+	}
+	if b.delete {
+		routing["delete"] = "1"
 	}
 
 	var data []byte
@@ -229,11 +295,15 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 		if err != nil {
 			return RequestSpec{}, err
 		}
-		encrypted, err := json.Marshal(map[string]any{
+		envelope := map[string]any{
 			"device_key": deviceKey,
 			"ciphertext": ciphertext,
 			"iv":         iv,
-		})
+		}
+		for key, value := range routing {
+			envelope[key] = value
+		}
+		encrypted, err := json.Marshal(envelope)
 		if err != nil {
 			return RequestSpec{}, err
 		}
@@ -242,6 +312,9 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 		payload := map[string]any{"device_key": deviceKey}
 		for _, pair := range pairs {
 			payload[pair.key] = pair.value
+		}
+		for key, value := range routing {
+			payload[key] = value
 		}
 		plain, err := json.Marshal(payload)
 		if err != nil {
@@ -359,6 +432,16 @@ func parseList(raw string) []string {
 	}
 	sort.Strings(result)
 	return result
+}
+
+// barkOptionalInt is an integer within [min, max], or nil when the value is
+// missing, unparsable or out of range.
+func barkOptionalInt(raw string, min, max int) *int {
+	value, err := strconv.Atoi(strings.TrimSpace(raw))
+	if err != nil || value < min || value > max {
+		return nil
+	}
+	return &value
 }
 
 func parseIntInRange(raw string, min, max int) int {
