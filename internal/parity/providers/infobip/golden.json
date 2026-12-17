@@ -1,0 +1,45 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15551234567\"}], \"content\": {\"text\": \"title\\r\\nbody\"}, \"sender\": \"Acme\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App apikey",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://xyz.api.infobip.com/sms/3/messages"
+      },
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15557654321\"}], \"content\": {\"text\": \"title\\r\\nbody\"}, \"sender\": \"Acme\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App apikey",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://xyz.api.infobip.com/sms/3/messages"
+      }
+    ]
+  },
+  {
+    "name": "key-query",
+    "requests": [
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15551234567\"}], \"content\": {\"text\": \"title\\r\\nbody\"}}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App k1",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://custom.example.com/sms/3/messages"
+      }
+    ]
+  }
+]

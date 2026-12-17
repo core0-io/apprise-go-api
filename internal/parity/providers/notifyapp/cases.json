@@ -1,0 +1,16 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "notifyapp://device123/token456"
+  },
+  {
+    "body": "body",
+    "title": "",
+    "type": "info",
+    "name": "options",
+    "url": "notifyapp://group_1?token=tok&thread=ops&urgent=yes&image=no"
+  }
+]

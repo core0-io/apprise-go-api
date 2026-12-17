@@ -1,0 +1,16 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "notifly://apikey123/welcome/sub1/sub2"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "warning",
+    "name": "extras",
+    "url": "notifly://apikey123/welcome?to=sub3&:plan=pro&:region=eu"
+  }
+]

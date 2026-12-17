@@ -1043,4 +1043,8 @@ var targetBuilders = map[string]buildTargetFunc{
 		return NewZulipTarget(parsed)
 	},
 	"callmemcp": func(p *ParsedURL) (Sender, error) { return NewCallMeMCPTarget(p) },
+	"xmatters":  func(p *ParsedURL) (Sender, error) { return NewXMattersTarget(p) },
+	"notifly":   func(p *ParsedURL) (Sender, error) { return NewNotiflyTarget(p) },
+	"notifyapp": func(p *ParsedURL) (Sender, error) { return NewNotifyAppTarget(p) },
+	"infobip":   func(p *ParsedURL) (Sender, error) { return NewInfobipTarget(p) },
 }

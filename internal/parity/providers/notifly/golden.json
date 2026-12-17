@@ -1,0 +1,48 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "{\"name\": \"welcome\", \"to\": {\"subscriberId\": \"sub1\"}, \"payload\": {\"title\": \"title\", \"body\": \"body\", \"type\": \"info\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "ApiKey apikey123",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.notifly.io/v1/events/trigger"
+      },
+      {
+        "body": "{\"name\": \"welcome\", \"to\": {\"subscriberId\": \"sub2\"}, \"payload\": {\"title\": \"title\", \"body\": \"body\", \"type\": \"info\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "ApiKey apikey123",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.notifly.io/v1/events/trigger"
+      }
+    ]
+  },
+  {
+    "name": "extras",
+    "requests": [
+      {
+        "body": "{\"name\": \"welcome\", \"to\": {\"subscriberId\": \"sub3\"}, \"payload\": {\"title\": \"title\", \"body\": \"body\", \"type\": \"warning\", \"plan\": \"pro\", \"region\": \"eu\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "ApiKey apikey123",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.notifly.io/v1/events/trigger"
+      }
+    ]
+  }
+]

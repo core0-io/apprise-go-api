@@ -105,4 +105,7 @@ var pushSchemas = map[string]struct{}{
 	"wxpusher":   {},
 	"xbmc":       {},
 	"xbmcs":      {},
+	"xmatters":   {},
+	"notifly":    {},
+	"notifyapp":  {},
 }

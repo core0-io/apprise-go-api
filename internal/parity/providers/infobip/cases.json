@@ -1,0 +1,16 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "infobip://apikey@xyz/15551234567/15557654321?from=Acme"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "key-query",
+    "url": "infobip://custom.example.com/?key=k1&to=15551234567"
+  }
+]

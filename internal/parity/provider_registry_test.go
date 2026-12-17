@@ -444,4 +444,16 @@ var providerBuilders = map[string]buildTargetFunc{
 	"callmemcp": func(parsed *notify.ParsedURL) (requestSender, error) {
 		return notify.NewCallMeMCPTarget(parsed)
 	},
+	"xmatters": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewXMattersTarget(parsed)
+	},
+	"notifly": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewNotiflyTarget(parsed)
+	},
+	"notifyapp": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewNotifyAppTarget(parsed)
+	},
+	"infobip": func(parsed *notify.ParsedURL) (requestSender, error) {
+		return notify.NewInfobipTarget(parsed)
+	},
 }

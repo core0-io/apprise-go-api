@@ -1,0 +1,23 @@
+[
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "apikey",
+    "url": "xmatters://apikey123@acme/integ-1"
+  },
+  {
+    "body": "body",
+    "title": "",
+    "type": "info",
+    "name": "basic-recipients",
+    "url": "xmatters://user:pass@acme.xmatters.com:8443/integ-1/bob/alice?to=team1;team2"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "apikey-query",
+    "url": "xmatters://acme/integ-1?apikey=k2&recipients=x,y"
+  }
+]

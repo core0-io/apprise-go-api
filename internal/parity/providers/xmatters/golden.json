@@ -1,0 +1,48 @@
+[
+  {
+    "name": "apikey",
+    "requests": [
+      {
+        "body": "{\"summary\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://acme.xmatters.com/api/integration/1/functions/integ-1/triggers?apiKey=apikey123"
+      }
+    ]
+  },
+  {
+    "name": "basic-recipients",
+    "requests": [
+      {
+        "body": "{\"summary\": \"body\", \"message\": \"body\", \"recipients\": \"alice,bob,team1\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjpwYXNz",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://acme.xmatters.com:8443/api/integration/1/functions/integ-1/triggers"
+      }
+    ]
+  },
+  {
+    "name": "apikey-query",
+    "requests": [
+      {
+        "body": "{\"summary\": \"title\", \"message\": \"body\", \"recipients\": \"x,y\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://acme.xmatters.com/api/integration/1/functions/integ-1/triggers?apiKey=k2"
+      }
+    ]
+  }
+]

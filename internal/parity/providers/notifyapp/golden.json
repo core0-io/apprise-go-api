@@ -1,0 +1,32 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "{\"text\": \"body\", \"title\": \"title\", \"iconUrl\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://push.getnotifyapp.com/notify-json/device123?token=token456"
+      }
+    ]
+  },
+  {
+    "name": "options",
+    "requests": [
+      {
+        "body": "{\"text\": \"body\", \"groupType\": \"ops\", \"timeSensitive\": true}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://push.getnotifyapp.com/notify-json/group_1?token=tok"
+      }
+    ]
+  }
+]

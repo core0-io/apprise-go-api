@@ -1,4 +1,30 @@
 [
-  {"_": "Replies both request captures give, checked before their own chains. host is exact, or *.suffix; path is a prefix."},
-  {"host": "callmemcp.com", "path": "/text", "body": "{\"delivered\": true}"}
+  {
+    "_": "Replies both request captures give, checked before their own chains. host is exact, or *.suffix; path is a prefix."
+  },
+  {
+    "host": "callmemcp.com",
+    "path": "/text",
+    "body": "{\"delivered\": true}"
+  },
+  {
+    "host": "api.notifly.io",
+    "path": "/v1/events/trigger",
+    "body": "{\"data\": {\"acknowledged\": true, \"status\": \"processed\"}}"
+  },
+  {
+    "host": "push.getnotifyapp.com",
+    "path": "/notify-json/",
+    "body": "{\"successCount\": 1, \"failureCount\": 0}"
+  },
+  {
+    "host": "*.api.infobip.com",
+    "path": "/sms/3/messages",
+    "body": "{\"messages\": [{\"status\": {\"groupName\": \"PENDING\"}}]}"
+  },
+  {
+    "host": "custom.example.com",
+    "path": "/sms/3/messages",
+    "body": "{\"messages\": [{\"status\": {\"groupName\": \"PENDING\"}}]}"
+  }
 ]
