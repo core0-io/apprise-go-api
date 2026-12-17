@@ -194,13 +194,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"callmemcp"},
-		"service_name":     "<service name>",
+		"service_name":     "CallMeMCP",
+		"service_url":      "https://callmemcp.com/",
+		"setup_url":        "https://appriseit.com/services/callmemcp/",
 	})
 }

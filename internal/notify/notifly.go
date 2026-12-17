@@ -262,13 +262,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"notifly"},
-		"service_name":     "<service name>",
+		"service_name":     "Notifly",
+		"service_url":      "https://notifly.io",
+		"setup_url":        "https://appriseit.com/services/notifly/",
 	})
 }

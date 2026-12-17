@@ -1,4 +1,11 @@
 {
+ "anypush": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z2-7]{24,52}$"
+  }
+ },
  "apprise": {
   "to": {
    "ignorecase": true,
@@ -142,6 +149,18 @@
    "pattern": "^[0-9\\s)(+-]+$"
   }
  },
+ "kudosity": {
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
+  },
+  "secret": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
+  }
+ },
  "lametric": {
   "app_ver": {
    "ignorecase": false,
@@ -206,6 +225,13 @@
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z0-9]+$"
+  }
+ },
+ "nextmsg": {
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^nextmsg_live_[0-9a-f]{48}$"
   }
  },
  "notifico": {

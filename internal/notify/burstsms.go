@@ -382,8 +382,8 @@ func init() {
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"burstsms", "kudosity"},
-		"service_name":     "Burst SMS",
-		"service_url":      "https://burstsms.com/",
+		"service_name":     "Kudosity",
+		"service_url":      "https://kudosity.com/",
 		"setup_url":        "https://appriseit.com/services/burstsms/",
 	})
 }

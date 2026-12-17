@@ -403,8 +403,8 @@ func init() {
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"stoats", "revolts"},
-		"service_name":     "Revolt",
-		"service_url":      "https://revolt.chat/",
+		"service_name":     "Stoat",
+		"service_url":      "https://stoat.chat/",
 		"setup_url":        "https://appriseit.com/services/revolt/",
 	})
 }

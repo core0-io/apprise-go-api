@@ -262,13 +262,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"infobip"},
-		"service_name":     "<service name>",
+		"service_name":     "Infobip",
+		"service_url":      "https://www.infobip.com/",
+		"setup_url":        "https://appriseit.com/services/infobip/",
 	})
 }

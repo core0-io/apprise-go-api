@@ -271,13 +271,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"nextmsg"},
-		"service_name":     "<service name>",
+		"service_name":     "NextMsg",
+		"service_url":      "https://nextmsg.app/",
+		"setup_url":        "https://appriseit.com/services/nextmsg/",
 	})
 }

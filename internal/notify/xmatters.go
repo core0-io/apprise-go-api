@@ -276,13 +276,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"xmatters"},
-		"service_name":     "<service name>",
+		"service_name":     "xMatters",
+		"service_url":      "https://www.xmatters.com/",
+		"setup_url":        "https://appriseit.com/services/xmatters/",
 	})
 }

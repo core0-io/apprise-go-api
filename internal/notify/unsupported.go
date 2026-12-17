@@ -13,6 +13,46 @@ import "strings"
 // Go port running in a container.
 var UnsupportedSchemas = map[string]struct{}{
 	"blink1": {},
+
+	// Services Apprise added in 2.2.0-2.4.0 that the 2.4.0 port has
+	// not brought over yet, to be ported as they are needed (see PORTS.md).
+	// Removing one here without porting it turns the schema tests red.
+	"acs":         {},
+	"awswhatsapp": {},
+	"bale":        {},
+	"callmebot":   {},
+	"cm":          {},
+	"cups":        {},
+	"cupss":       {},
+	"firehydrant": {},
+	"groundmail":  {},
+	"gupshup":     {},
+	"instagram":   {},
+	"ipp":         {},
+	"ipps":        {},
+	"kakao":       {},
+	"kakaotalk":   {},
+	"kaleyra":     {},
+	"klr":         {},
+	"max":         {},
+	"nostr":       {},
+	"opsimate":    {},
+	"opsimates":   {},
+	"opush":       {},
+	"smstunnel":   {},
+	"sparetext":   {},
+	"sparetexts":  {},
+	"taskade":     {},
+	"teltonika":   {},
+	"teltonikas":  {},
+	"textbee":     {},
+	"vikunja":     {},
+	"vikunjas":    {},
+	"vk":          {},
+	"waha":        {},
+	"wahas":       {},
+	"whapi":       {},
+	"wirepusher":  {},
 }
 
 // IsKnownGapSchema reports whether a schema is a known, accepted gap. The

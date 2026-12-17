@@ -619,7 +619,7 @@ func init() {
 		"enabled": true,
 		"requirements": map[string]any{
 			"details":              "",
-			"packages_recommended": []any{},
+			"packages_recommended": []any{"cryptography"},
 			"packages_required":    []any{},
 		},
 		"protocols":        nil,

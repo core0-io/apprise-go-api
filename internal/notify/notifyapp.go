@@ -243,13 +243,16 @@ func init() {
 				},
 			},
 		},
-		"enabled": true,
+		"enabled":   true,
+		"protocols": nil,
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
 		"secure_protocols": []string{"notifyapp"},
-		"service_name":     "<service name>",
+		"service_name":     "Notify!",
+		"service_url":      "https://getnotifyapp.com/",
+		"setup_url":        "https://appriseit.com/services/notifyapp/",
 	})
 }
