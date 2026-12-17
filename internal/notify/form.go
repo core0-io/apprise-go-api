@@ -198,7 +198,7 @@ func (f *FormTarget) buildRequest(body, title string, notifyType NotifyType, att
 	if f.target.User != "" {
 		password := f.target.Password
 		if !f.target.HasPassword {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(f.target.User, password)
 	}

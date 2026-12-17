@@ -204,9 +204,9 @@ func (l *LametricTarget) BuildRequest(body, title string, notifyType NotifyType)
 			l.appID,
 			l.appVer,
 		)
-		if l.apiKey != "" {
-			headers["X-Access-Token"] = l.apiKey
-		}
+		// The app's access token, as upstream 2.4.0 sends it (2.1.0 sent the
+		// device key, which cloud mode never has).
+		headers["X-Access-Token"] = l.appToken
 		payload = map[string]any{
 			"frames": []map[string]any{
 				{

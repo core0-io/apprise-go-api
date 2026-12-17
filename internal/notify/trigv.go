@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"regexp"
@@ -11,7 +12,7 @@ import (
 
 const (
 	trigvDefaultChannel   = "general"
-	trigvDefaultNotifyURL = "https://api.trigv.com/api/v1/events"
+	trigvDefaultNotifyURL = "https://api.trigv.com/v1/events"
 	trigvTitleMax         = 255
 	trigvBodyMax          = 1000
 )
@@ -117,7 +118,7 @@ func NewTrigvTarget(target *ParsedURL) (*TrigvTarget, error) {
 		if target.HasPort {
 			port = fmt.Sprintf(":%d", target.Port)
 		}
-		notifyURL = fmt.Sprintf("%s://%s%s/api/v1/events", scheme, host, port)
+		notifyURL = fmt.Sprintf("%s://%s%s/api/v1/events", scheme, host, port) // a custom host keeps the old path
 	}
 
 	return &TrigvTarget{
@@ -176,6 +177,20 @@ func (t *TrigvTarget) buildRequestFor(body, title string, notifyType NotifyType,
 	// Trigv's own API field is delivery_urgency; the shorter urgency= is
 	// only the Apprise-facing parameter name.
 	payload["delivery_urgency"] = t.resolveUrgency(notifyType)
+
+	// One idempotency key per distinct event, kept across retries of it, so
+	// Trigv delivers a retried event once (upstream 2.4.0).
+	fingerprintData, err := json.Marshal(payload)
+	if err != nil {
+		return RequestSpec{}, err
+	}
+	fingerprint := fmt.Sprintf("%x", sha256.Sum256(fingerprintData))
+	key := t.recall(fingerprint)
+	if key == "" {
+		key = newUUIDv4()
+		t.remember(fingerprint, key)
+	}
+	payload["idempotency_key"] = key
 
 	data, err := json.Marshal(payload)
 	if err != nil {

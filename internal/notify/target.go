@@ -428,6 +428,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	"burstsms": func(parsed *ParsedURL) (Sender, error) {
 		return NewBurstSMSTarget(parsed)
 	},
+	"kudosity": func(parsed *ParsedURL) (Sender, error) {
+		return NewBurstSMSTarget(parsed)
+	},
 	"chanify": func(parsed *ParsedURL) (Sender, error) {
 		return NewChanifyTarget(parsed)
 	},
@@ -784,6 +787,15 @@ var targetBuilders = map[string]buildTargetFunc{
 	"revolt": func(parsed *ParsedURL) (Sender, error) {
 		return NewRevoltTarget(parsed)
 	},
+	"revolts": func(parsed *ParsedURL) (Sender, error) {
+		return NewRevoltTarget(parsed)
+	},
+	"stoats": func(parsed *ParsedURL) (Sender, error) {
+		return NewRevoltTarget(parsed)
+	},
+	"stoat": func(parsed *ParsedURL) (Sender, error) {
+		return NewRevoltTarget(parsed)
+	},
 	"rocket": func(parsed *ParsedURL) (Sender, error) {
 		return NewRocketChatTarget(parsed)
 	},
@@ -944,6 +956,9 @@ var targetBuilders = map[string]buildTargetFunc{
 		return NewSyslogTarget(parsed)
 	},
 	"tgram": func(parsed *ParsedURL) (Sender, error) {
+		return NewTelegramTarget(parsed)
+	},
+	"telegram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)
 	},
 	"threema": func(parsed *ParsedURL) (Sender, error) {

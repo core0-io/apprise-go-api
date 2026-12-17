@@ -82,6 +82,14 @@ func assertRequestSpecMatchesExcept(t *testing.T, pythonSpec, goSpec notify.Requ
 	goHeaders := normalizeHeaders(goSpec.Headers)
 	for _, name := range volatile {
 		name = strings.ToLower(strings.TrimSpace(name))
+		// "body:<field>" names a top-level JSON body field generated per
+		// request (an idempotency key): it must be present and non-empty on
+		// both sides, and its value is not compared.
+		if field, ok := strings.CutPrefix(name, "body:"); ok {
+			pythonBody = dropVolatileJSONField(t, "python", pythonBody, field)
+			goBody = dropVolatileJSONField(t, "go", goBody, field)
+			continue
+		}
 		for side, headers := range map[string]map[string]string{"python": pythonHeaders, "go": goHeaders} {
 			if strings.TrimSpace(headers[name]) == "" {
 				t.Fatalf("volatile header %s missing or empty on %s side", name, side)
@@ -544,4 +552,25 @@ func splitMultipartParts(body string) []multipartPart {
 	}
 
 	return parts
+}
+
+// dropVolatileJSONField removes field from a JSON object body after checking
+// it holds a non-empty value, so the rest of the body can be compared.
+func dropVolatileJSONField(t *testing.T, side, body, field string) string {
+	t.Helper()
+
+	var object map[string]any
+	if err := json.Unmarshal([]byte(body), &object); err != nil {
+		t.Fatalf("volatile body field %s: %s body is not a JSON object: %v", field, side, err)
+	}
+	if value, ok := object[field]; !ok || strings.TrimSpace(fmt.Sprint(value)) == "" {
+		t.Fatalf("volatile body field %s missing or empty on %s side", field, side)
+	}
+	delete(object, field)
+	out, err := json.Marshal(object)
+	if err != nil {
+		t.Fatalf("volatile body field %s: %v", field, err)
+	}
+
+	return string(out)
 }

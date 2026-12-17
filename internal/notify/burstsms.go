@@ -166,6 +166,9 @@ func (b *BurstSMSTarget) buildPayload(message string, recipients []string) url.V
 	payload.Set("message", message)
 	payload.Set("from", b.source)
 	payload.Set("to", strings.Join(recipients, ","))
+	if b.validity != 0 {
+		payload.Set("validity", strconv.Itoa(b.validity))
+	}
 	return payload
 }
 
@@ -378,7 +381,7 @@ func init() {
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
-		"secure_protocols": []string{"burstsms"},
+		"secure_protocols": []string{"burstsms", "kudosity"},
 		"service_name":     "Burst SMS",
 		"service_url":      "https://burstsms.com/",
 		"setup_url":        "https://appriseit.com/services/burstsms/",

@@ -1,17 +1,31 @@
 package notify
 
 import (
+	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"golang.org/x/crypto/hkdf"
 )
 
 const pushwardURL = "https://api.pushward.app/notifications"
 
 // pushwardAPIKey matches the key format the service issues.
 var pushwardAPIKey = regexp.MustCompile(`(?i)^hlk_[A-Za-z0-9]+$`)
+
+// pushwardEncryptionKey is the hex form of a 256-bit end-to-end key.
+var pushwardEncryptionKey = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // pushwardLevels are the delivery levels, longest-prefix matched so short
 // forms such as "crit" resolve.
@@ -26,11 +40,28 @@ var pushwardDefaultLevels = map[NotifyType]string{
 	NotifyFailure: "time-sensitive",
 }
 
+// An encrypted envelope may not exceed 3072 characters; the plaintext is
+// padded to a multiple of 64 bytes only while the padded form still fits.
+const (
+	pushwardEnvelopeMax  = 3072
+	pushwardPlaintextMax = (pushwardEnvelopeMax-13)*3/4 - 28
+)
+
 type PushWardTarget struct {
-	apikey   string
-	level    string
-	levelMap map[NotifyType]string
-	volume   *float64
+	apikey     string
+	level      string
+	levelMap   map[NotifyType]string
+	volume     *float64
+	ack        bool
+	repeat     int
+	expire     int
+	url        string
+	subtitle   string
+	threadID   string
+	collapseID string
+	snooze     []int
+	key        string
+	e2ee       bool
 }
 
 // resolvePushWardLevel matches a full or abbreviated level name.
@@ -56,28 +87,110 @@ func NewPushWardTarget(target *ParsedURL) (*PushWardTarget, error) {
 		return nil, fmt.Errorf("invalid api key")
 	}
 
-	levelMap := map[NotifyType]string{}
+	result := &PushWardTarget{apikey: apikey, levelMap: map[NotifyType]string{}, repeat: 60, expire: 3600, e2ee: true}
+	if raw := target.Query["level"]; raw != "" {
+		if result.level = resolvePushWardLevel(raw); result.level == "" {
+			return nil, fmt.Errorf("invalid PushWard level %q", raw)
+		}
+	}
 	for notifyType, level := range pushwardDefaultLevels {
-		levelMap[notifyType] = level
+		result.levelMap[notifyType] = level
 		// Each type's level is overridable, as in ?failure=critical.
-		if override := resolvePushWardLevel(target.Query[string(notifyType)]); override != "" {
-			levelMap[notifyType] = override
+		if raw := target.Query[string(notifyType)]; raw != "" {
+			override := resolvePushWardLevel(raw)
+			if override == "" {
+				return nil, fmt.Errorf("invalid PushWard level %q", raw)
+			}
+			result.levelMap[notifyType] = override
 		}
 	}
 
-	result := &PushWardTarget{
-		apikey:   apikey,
-		level:    resolvePushWardLevel(target.Query["level"]),
-		levelMap: levelMap,
+	if raw := strings.TrimSpace(target.Query["volume"]); raw != "" {
+		volume, err := strconv.ParseFloat(raw, 64)
+		if err != nil || volume < 0 || volume > 1 {
+			return nil, fmt.Errorf("invalid PushWard volume %q", raw)
+		}
+		result.volume = &volume
 	}
 
-	if raw := strings.TrimSpace(target.Query["volume"]); raw != "" {
-		if volume, err := strconv.ParseFloat(raw, 64); err == nil {
-			result.volume = &volume
+	if raw := target.Query["ack"]; raw != "" {
+		result.ack = parseBool(raw, false)
+	}
+	var err error
+	if result.repeat, err = pushwardBoundedInt(target.Query["repeat"], result.repeat, 30, 3600, "repeat"); err != nil {
+		return nil, err
+	}
+	if result.expire, err = pushwardBoundedInt(target.Query["expire"], result.expire, 60, 10800, "expire"); err != nil {
+		return nil, err
+	}
+
+	for _, field := range []struct {
+		value *string
+		raw   string
+		max   int
+		name  string
+	}{
+		{&result.url, target.Query["url"], 2048, "url"},
+		{&result.subtitle, target.Query["subtitle"], 256, "subtitle"},
+		{&result.threadID, target.Query["thread"], 128, "thread"},
+		{&result.collapseID, target.Query["collapse"], 64, "collapse"},
+	} {
+		if len([]rune(field.raw)) > field.max {
+			return nil, fmt.Errorf("a PushWard %s cannot exceed %d characters", field.name, field.max)
+		}
+		*field.value = field.raw
+	}
+
+	if raw := target.Query["snooze"]; raw != "" {
+		seen := map[int]bool{}
+		for _, entry := range parseDelimitedListUnsorted(raw) {
+			value, err := strconv.Atoi(strings.TrimSpace(entry))
+			if err != nil || value < 1 || value > 1440 || seen[value] {
+				return nil, fmt.Errorf("invalid PushWard snooze %q", raw)
+			}
+			seen[value] = true
+			result.snooze = append(result.snooze, value)
+		}
+		if len(result.snooze) < 1 || len(result.snooze) > 3 {
+			return nil, fmt.Errorf("invalid PushWard snooze %q", raw)
+		}
+	}
+	if result.ack && len(result.snooze) > 0 {
+		return nil, fmt.Errorf("a PushWard notification cannot combine ack with snooze")
+	}
+
+	if raw, ok := target.Query["key"]; ok {
+		key := strings.ToLower(strings.Join(strings.Fields(raw), ""))
+		if !pushwardEncryptionKey.MatchString(key) {
+			return nil, fmt.Errorf("invalid PushWard encryption key")
+		}
+		result.key = key
+	}
+	if raw := target.Query["e2ee"]; raw != "" {
+		result.e2ee = parseBool(raw, true)
+		if result.e2ee && result.key == "" {
+			return nil, fmt.Errorf("PushWard e2ee requires an encryption key")
 		}
 	}
 
 	return result, nil
+}
+
+func pushwardBoundedInt(raw string, fallback, min, max int, name string) (int, error) {
+	if raw == "" {
+		return fallback, nil
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < min || value > max {
+		return 0, fmt.Errorf("invalid PushWard %s %q", name, raw)
+	}
+	return value, nil
+}
+
+// parseDelimitedListUnsorted splits on commas and whitespace, keeping order,
+// as upstream's parse_list(sort=False).
+func parseDelimitedListUnsorted(raw string) []string {
+	return strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' || r == '\t' || r == '\n' || r == '\r' })
 }
 
 func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -85,11 +198,16 @@ func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType)
 	if level == "" {
 		level = p.levelMap[notifyType]
 	}
+	if title == "" {
+		title = appriseAppDesc
+	}
 
 	payload := map[string]any{
-		"title": title,
-		"body":  body,
-		"level": level,
+		"title":               title,
+		"body":                body,
+		"level":               level,
+		"source":              "apprise",
+		"source_display_name": "Apprise",
 	}
 	// Upstream always attaches the themed icon; there is no image toggle.
 	if icon := appriseImageURL(notifyType, "128x128"); icon != "" {
@@ -98,6 +216,27 @@ func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType)
 	// Volume only applies to a critical alert.
 	if level == "critical" && p.volume != nil {
 		payload["volume"] = *p.volume
+	}
+	if p.ack && level != "passive" {
+		payload["acknowledge"] = map[string]any{"repeat_seconds": p.repeat, "expire_seconds": p.expire}
+	}
+	for key, value := range map[string]string{"url": p.url, "subtitle": p.subtitle, "thread_id": p.threadID, "collapse_id": p.collapseID} {
+		if value != "" {
+			payload[key] = value
+		}
+	}
+	if len(p.snooze) > 0 {
+		payload["snooze"] = p.snooze
+	}
+	if p.key != "" && p.e2ee {
+		envelope, err := p.encrypt(payload)
+		if err != nil {
+			return RequestSpec{}, err
+		}
+		if len(envelope) > pushwardEnvelopeMax {
+			return RequestSpec{}, fmt.Errorf("the PushWard notification is too long to encrypt")
+		}
+		payload["encrypted"] = envelope
 	}
 
 	data, err := json.Marshal(payload)
@@ -118,13 +257,95 @@ func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType)
 	}, nil
 }
 
+// encrypt moves the readable fields out of payload into a pw1 envelope:
+// AES-256-GCM under a key HKDF-derived from the shared key, the key id
+// authenticated as associated data, as upstream's _encrypt_payload.
+func (p *PushWardTarget) encrypt(payload map[string]any) (string, error) {
+	var plain bytes.Buffer
+	plain.WriteString("{")
+	first := true
+	for _, field := range []string{"title", "subtitle", "body", "url"} {
+		value, ok := payload[field]
+		if !ok {
+			continue
+		}
+		delete(payload, field)
+		var encoded bytes.Buffer
+		enc := json.NewEncoder(&encoded)
+		enc.SetEscapeHTML(false)
+		if err := enc.Encode(value); err != nil {
+			return "", err
+		}
+		if !first {
+			plain.WriteString(",")
+		}
+		first = false
+		fmt.Fprintf(&plain, "%q:%s", field, bytes.TrimRight(encoded.Bytes(), "\n"))
+		if field == "title" || field == "body" {
+			if s, _ := value.(string); s == "" {
+				return "", fmt.Errorf("a title and a body are required to encrypt")
+			}
+		}
+	}
+	plain.WriteString("}")
+	plaintext := plain.Bytes()
+	if pad := (64 - len(plaintext)%64) % 64; len(plaintext)+pad <= pushwardPlaintextMax {
+		plaintext = append(plaintext, bytes.Repeat([]byte(" "), pad)...)
+	}
+
+	key, err := hex.DecodeString(p.key)
+	if err != nil {
+		return "", err
+	}
+	derive := func(info string, n int) ([]byte, error) {
+		out := make([]byte, n)
+		_, err := io.ReadFull(hkdf.New(sha256.New, key, nil, []byte(info)), out)
+		return out, err
+	}
+	kidBytes, err := derive("pushward/e2e/v1/kid", 4)
+	if err != nil {
+		return "", err
+	}
+	encKey, err := derive("pushward/e2e/v1/enc", 32)
+	if err != nil {
+		return "", err
+	}
+	block, err := aes.NewCipher(encKey)
+	if err != nil {
+		return "", err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return "", err
+	}
+	nonce := make([]byte, gcm.NonceSize())
+	if _, err := rand.Read(nonce); err != nil {
+		return "", err
+	}
+	kid := hex.EncodeToString(kidBytes)
+	sealed := gcm.Seal(nil, nonce, plaintext, []byte("pw1."+kid))
+	return "pw1." + kid + "." + base64.RawURLEncoding.EncodeToString(append(nonce, sealed...)), nil
+}
+
 func (p *PushWardTarget) Send(body, title string, notifyType NotifyType) error {
 	spec, err := p.BuildRequest(body, title, notifyType)
 	if err != nil {
 		return err
 	}
-
-	return SendRequest(spec)
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	resp, err := httpClient().Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	// 200 and 201 are both success (upstream 2.4.0)
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
+		return &HTTPStatusError{StatusCode: resp.StatusCode}
+	}
+	return nil
 }
 
 func init() {

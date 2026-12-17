@@ -26,5 +26,50 @@
     "body": "body",
     "title": "title",
     "type": "info"
+  },
+  {
+    "name": "upstream240-ack",
+    "url": "pushward://hlk_abc123?ack=yes&repeat=120&expire=600",
+    "body": "body",
+    "title": "title",
+    "type": "warning"
+  },
+  {
+    "name": "upstream240-ack-passive",
+    "url": "pushward://hlk_abc123?ack=yes&level=passive",
+    "body": "body",
+    "title": "title",
+    "type": "info"
+  },
+  {
+    "name": "upstream240-fields",
+    "url": "pushward://hlk_abc123?url=https%3A%2F%2Fexample.com%2Fx&subtitle=sub&thread=thr&collapse=col",
+    "body": "body",
+    "title": "",
+    "type": "info"
+  },
+  {
+    "name": "upstream240-snooze",
+    "url": "pushward://hlk_abc123?snooze=5,30,120",
+    "body": "body",
+    "title": "title",
+    "type": "failure"
+  },
+  {
+    "name": "upstream240-e2ee",
+    "url": "pushward://hlk_abc123?key=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&subtitle=sub",
+    "body": "secret body",
+    "title": "secret title",
+    "type": "info",
+    "volatile_headers": [
+      "body:encrypted"
+    ]
+  },
+  {
+    "name": "upstream240-e2ee-off",
+    "url": "pushward://hlk_abc123?key=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&e2ee=no",
+    "body": "plain body",
+    "title": "plain title",
+    "type": "info"
   }
 ]

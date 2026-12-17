@@ -134,7 +134,7 @@ func (j *JSONTarget) buildRequest(body, title string, notifyType NotifyType, att
 	if j.target.User != "" {
 		password := j.target.Password
 		if !j.target.HasPassword {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(j.target.User, password)
 	}

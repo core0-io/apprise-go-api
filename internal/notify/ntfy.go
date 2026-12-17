@@ -185,7 +185,7 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 		if n.authType == "basic" && n.user != "" {
 			pass := n.password
 			if pass == "" {
-				pass = "None"
+				pass = ""
 			}
 			encoded := base64.StdEncoding.EncodeToString([]byte(n.user + ":" + pass))
 			headers["Authorization"] = "Basic " + encoded

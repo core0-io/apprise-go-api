@@ -136,7 +136,7 @@ func (a *AppriseTarget) buildRequest(body, title string, notifyType NotifyType, 
 	if a.target.HasUser {
 		password := a.target.Password
 		if !a.target.HasPassword {
-			password = "None"
+			password = ""
 		}
 		credentials := a.target.User + ":" + password
 		headers["Authorization"] = "Basic " + base64.StdEncoding.EncodeToString([]byte(credentials))

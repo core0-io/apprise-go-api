@@ -3,26 +3,91 @@ package notify
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"regexp"
 	"strings"
 )
 
+// Revolt is now Stoat (upstream 2.4.0): stoat:// and revolt:// both name it,
+// the cloud API moved to api.stoat.chat, and a self-hosted (private) server
+// is reachable at <host>[:port]<path>, path defaulting to /api/.
+const stoatCloudURL = "https://api.stoat.chat/"
+
+var stoatCloudHost = regexp.MustCompile(`(?i)(^|\.)(revolt|stoat)\.chat$`)
+
 type RevoltTarget struct {
+	deliveryTracker
 	botToken string
 	targets  []string
 	iconURL  string
 	link     string
 	format   string
+	apiURL   string
 }
 
 func NewRevoltTarget(target *ParsedURL) (*RevoltTarget, error) {
-	botToken := strings.TrimSpace(target.Host)
+	entries := splitPath(target.Path)
+	mode := strings.ToLower(strings.TrimSpace(target.Query["mode"]))
+	if mode == "" {
+		mode = "cloud"
+		if len(entries) > 1 && isValidHostname(target.Host) {
+			mode = "private"
+		}
+	}
+	if mode != "cloud" && mode != "private" {
+		return nil, fmt.Errorf("invalid Stoat mode %q", mode)
+	}
+
+	host := target.Host
+	var botToken string
+	if mode == "private" {
+		if len(entries) > 0 {
+			botToken, entries = entries[0], entries[1:]
+		}
+	} else {
+		botToken, host = target.Host, ""
+	}
+	if raw, ok := target.Query["bot_token"]; ok {
+		botToken = raw
+	}
+	botToken = strings.TrimSpace(botToken)
 	if botToken == "" {
 		return nil, fmt.Errorf("missing bot token")
 	}
 
-	targets := splitPath(target.Path)
+	if mode == "private" && host == "" {
+		return nil, fmt.Errorf("a self-hosted (private) Stoat server requires a host")
+	}
+	if mode == "private" && stoatCloudHost.MatchString(host) {
+		mode = "cloud"
+	}
+	apiURL := stoatCloudURL
+	if mode == "private" {
+		path := strings.TrimSpace(target.Query["path"])
+		if path == "" {
+			path = "/api/"
+		}
+		path = "/" + strings.Trim(path, "/")
+		if !strings.HasSuffix(path, "/") {
+			path += "/"
+		}
+		scheme := "http"
+		if strings.HasSuffix(strings.ToLower(target.Scheme), "s") {
+			scheme = "https"
+		}
+		port := ""
+		if target.HasPort {
+			port = fmt.Sprintf(":%d", target.Port)
+		}
+		apiURL = fmt.Sprintf("%s://%s%s%s", scheme, host, port, path)
+	}
+
+	targets := entries
 	if toValue, ok := target.Query["to"]; ok && strings.TrimSpace(toValue) != "" {
 		targets = append(targets, parseDelimitedList(toValue)...)
+	}
+	if raw, ok := target.Query["channel"]; ok {
+		targets = append(targets, parseDelimitedList(raw)...)
 	}
 	if len(targets) == 0 {
 		return nil, fmt.Errorf("missing targets")
@@ -39,23 +104,38 @@ func NewRevoltTarget(target *ParsedURL) (*RevoltTarget, error) {
 		iconURL:  strings.TrimSpace(target.Query["icon_url"]),
 		link:     strings.TrimSpace(target.Query["url"]),
 		format:   format,
+		apiURL:   apiURL,
 	}, nil
 }
 
+// Send posts to every channel, carrying on past a failed one (upstream's
+// has_error), and skips channels already delivered on a retry.
 func (r *RevoltTarget) Send(body, title string, notifyType NotifyType) error {
-	spec, err := r.BuildRequest(body, title, notifyType)
-	if err != nil {
-		return err
+	var outcome sendOutcome
+	for _, channel := range r.targets {
+		if r.isDelivered(channel) {
+			continue
+		}
+		spec, err := r.requestFor(body, title, notifyType, channel)
+		if err == nil {
+			err = sendStatusIn(spec, http.StatusOK, http.StatusNoContent)
+		}
+		outcome.record(err)
+		if err == nil {
+			r.markDelivered(channel)
+		}
 	}
-
-	return SendRequest(spec)
+	return outcome.err()
 }
 
 func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
 	if len(r.targets) == 0 {
 		return RequestSpec{}, fmt.Errorf("missing targets")
 	}
+	return r.requestFor(body, title, notifyType, r.targets[0])
+}
 
+func (r *RevoltTarget) requestFor(body, title string, notifyType NotifyType, channel string) (RequestSpec, error) {
 	iconURL := r.iconURL
 	if iconURL == "" {
 		iconURL = appriseImageURL(notifyType, "256x256")
@@ -97,11 +177,9 @@ func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		return RequestSpec{}, err
 	}
 
-	url := fmt.Sprintf("https://api.revolt.chat/channels/%s/messages", r.targets[0])
-
 	return RequestSpec{
 		Method: "POST",
-		URL:    url,
+		URL:    fmt.Sprintf("%schannels/%s/messages", r.apiURL, channel),
 		Headers: map[string]string{
 			"User-Agent":   "Apprise",
 			"Accept":       "application/json; charset=utf-8",
@@ -318,13 +396,13 @@ func init() {
 			},
 		},
 		"enabled":   true,
-		"protocols": nil,
+		"protocols": []string{"stoat", "revolt"},
 		"requirements": map[string]any{
 			"details":              "",
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
-		"secure_protocols": []string{"revolt"},
+		"secure_protocols": []string{"stoats", "revolts"},
 		"service_name":     "Revolt",
 		"service_url":      "https://revolt.chat/",
 		"setup_url":        "https://appriseit.com/services/revolt/",

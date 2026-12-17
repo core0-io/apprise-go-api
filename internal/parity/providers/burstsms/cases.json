@@ -12,5 +12,12 @@
     "body": "hello",
     "title": "",
     "type": "warning"
+  },
+  {
+    "name": "upstream240-kudosity-alias",
+    "url": "kudosity://apikey123:secret456@Acme/15551231234?country=us",
+    "body": "hello",
+    "title": "",
+    "type": "info"
   }
 ]

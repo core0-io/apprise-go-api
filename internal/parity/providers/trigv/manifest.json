@@ -3,5 +3,8 @@
   "schemas": [
     "trigv",
     "trigvs"
+  ],
+  "volatile_headers": [
+    "body:idempotency_key"
   ]
 }

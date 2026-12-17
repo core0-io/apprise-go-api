@@ -176,7 +176,7 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	if x.target.User != "" {
 		password := x.target.Password
 		if !x.target.HasPassword {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(x.target.User, password)
 	}

@@ -22,6 +22,7 @@ var smsSchemas = map[string]struct{}{
 	"bulkvs":     {},
 	"bulksms":    {},
 	"burstsms":   {},
+	"kudosity":   {},
 	"msg91":      {},
 	"msgbird":    {},
 	"nexmo":      {},

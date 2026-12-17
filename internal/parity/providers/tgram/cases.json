@@ -60,5 +60,12 @@
     "body": "<table><tr><th>A</th><th>B</th></tr><tr><td>x</td><td>y</td></tr></table>",
     "title": "<i>Title</i>",
     "body_format": "html"
+  },
+  {
+    "name": "upstream240-telegram-alias",
+    "url": "telegram://123456%3Aabcdef/12345",
+    "body": "body",
+    "title": "title",
+    "type": "info"
   }
 ]

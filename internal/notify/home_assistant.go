@@ -234,7 +234,7 @@ func (h *HomeAssistantTarget) buildRequests(body, title string, notifyType Notif
 	if h.user != "" {
 		password := h.password
 		if password == "" {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(h.user, password)
 	}

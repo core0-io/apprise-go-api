@@ -40,6 +40,15 @@ type ParsedURL struct {
 	QueryPayloadOrder []string
 }
 
+// schemeAliases maps the names upstream 2.4.0 added for existing services
+// onto the scheme this port implements them under.
+var schemeAliases = map[string]string{
+	"telegram": "tgram",
+	"kudosity": "burstsms",
+	"stoat":    "revolt",
+	"stoats":   "revolts",
+}
+
 func ParseURL(raw string) (*ParsedURL, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
@@ -52,6 +61,12 @@ func ParseURL(raw string) (*ParsedURL, error) {
 	}
 	if schemeCandidate == "" {
 		return nil, fmt.Errorf("missing scheme")
+	}
+	// An alias upstream added for an existing service is read as that
+	// service's own scheme, so every scheme-specific rule applies to it.
+	if canonical, ok := schemeAliases[strings.ToLower(schemeCandidate)]; ok {
+		raw = canonical + raw[len(schemeCandidate):]
+		schemeCandidate = canonical
 	}
 
 	sanitized := sanitizeFragment(raw)

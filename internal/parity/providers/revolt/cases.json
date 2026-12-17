@@ -5,5 +5,40 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "name": "upstream240-stoat",
+    "url": "stoat://bottoken/channel123",
+    "body": "body",
+    "title": "title",
+    "type": "info"
+  },
+  {
+    "name": "upstream240-private",
+    "url": "stoats://chat.example.com/bottoken/chan1/chan2",
+    "body": "body",
+    "title": "title",
+    "type": "info"
+  },
+  {
+    "name": "upstream240-private-path",
+    "url": "stoat://chat.example.com:8080/bottoken/chan1/chan2?path=/custom/api",
+    "body": "body",
+    "title": "",
+    "type": "warning"
+  },
+  {
+    "name": "upstream240-channel-query",
+    "url": "revolt://bottoken/chan1?channel=chan2&format=text",
+    "body": "body",
+    "title": "title",
+    "type": "info"
+  },
+  {
+    "name": "upstream240-cloud-host",
+    "url": "stoats://api.stoat.chat/bottoken/chan1/chan2",
+    "body": "body",
+    "title": "title",
+    "type": "info"
   }
 ]

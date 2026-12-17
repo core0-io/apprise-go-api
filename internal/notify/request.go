@@ -61,3 +61,24 @@ type HTTPStatusError struct {
 func (e *HTTPStatusError) Error() string {
 	return "unexpected status: " + http.StatusText(e.StatusCode)
 }
+
+// sendStatusIn sends spec and succeeds only on one of the listed status
+// codes, for providers whose upstream checks an exact set (for the
+// 2.4.0 port).
+func sendStatusIn(spec RequestSpec, ok ...int) error {
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	resp, err := httpClient().Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	for _, code := range ok {
+		if resp.StatusCode == code {
+			return nil
+		}
+	}
+	return &HTTPStatusError{StatusCode: resp.StatusCode}
+}

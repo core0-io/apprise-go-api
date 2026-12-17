@@ -845,7 +845,7 @@ func init() {
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
-		"secure_protocols": []string{"tgram"},
+		"secure_protocols": []string{"tgram", "telegram"},
 		"service_name":     "Telegram",
 		"service_url":      "https://telegram.org/",
 		"setup_url":        "https://appriseit.com/services/telegram/",

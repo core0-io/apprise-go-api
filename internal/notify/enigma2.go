@@ -81,7 +81,7 @@ func (e *Enigma2Target) BuildRequest(body, title string, notifyType NotifyType) 
 	if e.user != "" {
 		password := e.password
 		if !e.hasPass {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(e.user, password)
 	}

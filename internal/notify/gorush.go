@@ -57,7 +57,7 @@ func NewGorushTarget(p *ParsedURL) (*GorushTarget, error) {
 	if p.User != "" {
 		password := p.Password
 		if !p.HasPassword {
-			password = "None"
+			password = ""
 		}
 		t.authorization = "Basic " + base64.StdEncoding.EncodeToString([]byte(p.User+":"+password))
 	}

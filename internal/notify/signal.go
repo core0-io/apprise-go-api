@@ -139,7 +139,7 @@ func (s *SignalTarget) buildRequest(body, title string, notifyType NotifyType, a
 	if s.user != "" {
 		password := s.password
 		if !s.hasPass {
-			password = "None"
+			password = ""
 		}
 		headers["Authorization"] = basicAuthHeader(s.user, password)
 	}
@@ -207,7 +207,7 @@ func (s *SignalTarget) SendWithAttachments(body, title string, notifyType Notify
 		if s.user != "" {
 			password := s.password
 			if !s.hasPass {
-				password = "None"
+				password = ""
 			}
 			headers["Authorization"] = basicAuthHeader(s.user, password)
 		}
