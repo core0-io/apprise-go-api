@@ -12,17 +12,19 @@ const smtp2goBatchSize = 100
 
 var smtp2goEmailRegex = regexp.MustCompile(`^[^@\s]+@[^@\s]+\.[^@\s]+$`)
 
-// Match the name and full-email captures in Apprise 1.13.1's GET_EMAIL_RE,
-// including Python's Unicode whitespace and case-insensitive ASCII ranges.
-// Reply fields use that parser; recipient normalization remains independent.
-const replyEmailWhitespace = "\\x09-\\x0d\\x1c-\\x20\\x{85}\\p{Z}"
+// The name and full-email captures of upstream's GET_EMAIL_RE. Since 2.4.0
+// it is ASCII-only (re.ASCII): whitespace is ASCII whitespace, letters match
+// without Unicode case folding (written as explicit ranges, since Go's (?i)
+// folds look-alikes such as the Kelvin sign), and a label is printable
+// ASCII without "+". A display name may still hold any character.
+const replyEmailWhitespace = "\\x09-\\x0d\\x20"
 
 var replyEmailRegex = regexp.MustCompile(
-	"(?i)^(([" + replyEmailWhitespace + "\"']+)?(?P<name>[^:<'\"]+)?[:<" + replyEmailWhitespace + "'\"]+)?" +
-		"(?P<address>(([^+]+)\\+)?" +
-		"([a-zİı0-9_!#$%&*/=?%`{|}~^-]+(?:\\.[a-zİı0-9_!#$%&'*/=?%`{|}~^-]+)*)@" +
-		"((?:[a-zİı0-9](?:[a-zİı0-9_-]*[a-zİı0-9])?\\.)+" +
-		"[a-zİı0-9](?:[a-zİı0-9_-]*[a-zİı0-9])|[a-zİı0-9][a-zİı0-9_-]{5,}))[" + replyEmailWhitespace + "]*>?",
+	"^(([" + replyEmailWhitespace + "\"']{0,32})?(?P<name>[^:<'\"]{0,128})?[:<" + replyEmailWhitespace + "'\"]{1,32})?" +
+		"(?P<address>(([!-*,-~]{1,128})\\+)?" +
+		"([a-zA-Z0-9_!#$%&*/=?%`{|}~^-]+(?:\\.[a-zA-Z0-9_!#$%&'*/=?%`{|}~^-]+)*)@" +
+		"((?:[a-zA-Z0-9](?:[a-zA-Z0-9_-]*[a-zA-Z0-9])?\\.)+" +
+		"[a-zA-Z0-9](?:[a-zA-Z0-9_-]*[a-zA-Z0-9])|[a-zA-Z0-9][a-zA-Z0-9_-]{5,}))[" + replyEmailWhitespace + "]*>?",
 )
 
 type SMTP2GoTarget struct {
@@ -294,9 +296,17 @@ func parseReplyEmailEntry(value string) (emailEntry, bool) {
 	if strings.ContainsAny(value, "\r\n") {
 		return emailEntry{}, false
 	}
-	matches := replyEmailRegex.FindStringSubmatch(value)
-	if matches == nil {
+	loc := replyEmailRegex.FindStringSubmatchIndex(value)
+	// Anything left after the match (a closing quote, say) is not an address
+	// (upstream 2.4.0)
+	if loc == nil || loc[1] < len(strings.TrimRight(value, " \t\n\r\f\v")) {
 		return emailEntry{}, false
+	}
+	matches := make([]string, len(loc)/2)
+	for i := range matches {
+		if loc[2*i] >= 0 {
+			matches[i] = value[loc[2*i]:loc[2*i+1]]
+		}
 	}
 	name := strings.TrimRight(matches[replyEmailRegex.SubexpIndex("name")], " \t\r\n\v\f+")
 	address := matches[replyEmailRegex.SubexpIndex("address")]
