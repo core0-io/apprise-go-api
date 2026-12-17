@@ -46,9 +46,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"markdown"},
+					"supported": []any{"markdown"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"image": map[string]any{
 					"default":  true,
@@ -73,7 +73,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -90,7 +90,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"us", "eu", "in", "au", "cn", "jp", "sa", "uk", "ca"},
+					"values":   []any{"us", "eu", "in", "au", "cn", "jp", "sa", "uk", "ca"},
 				},
 				"retry": map[string]any{
 					"default":  0,
@@ -120,7 +120,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"token": map[string]any{
 					"alias_of": "token",
@@ -153,7 +153,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}/{targets}", "{schema}://{botname}@{token}/{targets}"},
+			"templates": []any{"{schema}://{token}/{targets}", "{schema}://{botname}@{token}/{targets}"},
 			"tokens": map[string]any{
 				"botname": map[string]any{
 					"map_to":   "botname",
@@ -168,7 +168,7 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"cliq", "zcliq", "zohocliq"},
+					"values":   []any{"cliq", "zcliq", "zohocliq"},
 				},
 				"target_bot": map[string]any{
 					"map_to":   "targets",
@@ -187,8 +187,8 @@ func init() {
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_bot", "target_channel"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_bot", "target_channel"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,
@@ -199,7 +199,7 @@ func init() {
 					"map_to":   "token",
 					"name":     "Webhook Token",
 					"private":  true,
-					"regex":    []string{"^[A-Z0-9]+(\\.[A-Z0-9]+)+$", "i"},
+					"regex":    []any{"^[A-Z0-9]+(\\.[A-Z0-9]+)+$", "i"},
 					"required": true,
 					"type":     "string",
 				},

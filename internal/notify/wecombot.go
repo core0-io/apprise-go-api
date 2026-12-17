@@ -79,7 +79,7 @@ func init() {
 		"details": map[string]any{
 			"args": map[string]any{
 				"cto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -143,7 +143,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -175,10 +175,10 @@ func init() {
 					"type":     "bool",
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,

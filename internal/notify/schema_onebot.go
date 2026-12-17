@@ -28,9 +28,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -47,7 +47,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -85,7 +85,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"token": map[string]any{
 					"alias_of": "token",
@@ -118,7 +118,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{host}/{targets}", "{schema}://{host}:{port}/{targets}", "{schema}://{token}@{host}/{targets}", "{schema}://{token}@{host}:{port}/{targets}"},
+			"templates": []any{"{schema}://{host}/{targets}", "{schema}://{host}:{port}/{targets}", "{schema}://{token}@{host}/{targets}", "{schema}://{token}@{host}:{port}/{targets}"},
 			"tokens": map[string]any{
 				"host": map[string]any{
 					"map_to":   "host",
@@ -142,14 +142,14 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"onebot", "onebots"},
+					"values":   []any{"onebot", "onebots"},
 				},
 				"target_group": map[string]any{
 					"map_to":   "targets",
 					"name":     "Target Group ID",
 					"prefix":   "#",
 					"private":  false,
-					"regex":    []string{"^[0-9]{1,19}$", ""},
+					"regex":    []any{"^[0-9]{1,19}$", ""},
 					"required": false,
 					"type":     "string",
 				},
@@ -158,13 +158,13 @@ func init() {
 					"name":     "Target User ID",
 					"prefix":   "@",
 					"private":  false,
-					"regex":    []string{"^[0-9]{1,19}$", ""},
+					"regex":    []any{"^[0-9]{1,19}$", ""},
 					"required": false,
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_group", "target_user"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_group", "target_user"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,

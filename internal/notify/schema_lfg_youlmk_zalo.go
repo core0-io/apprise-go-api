@@ -28,9 +28,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -47,7 +47,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -114,7 +114,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}"},
+			"templates": []any{"{schema}://{token}"},
 			"tokens": map[string]any{
 				"schema": map[string]any{
 					"default":  "lfg",
@@ -123,13 +123,13 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"lfg"},
+					"values":   []any{"lfg"},
 				},
 				"token": map[string]any{
 					"map_to":   "token",
 					"name":     "Token",
 					"private":  true,
-					"regex":    []string{"^[a-z0-9]{32}$", "i"},
+					"regex":    []any{"^[a-z0-9]{32}$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -174,9 +174,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"markdown", "text"},
+					"supported": []any{"markdown", "text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -193,7 +193,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -231,7 +231,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"token": map[string]any{
 					"alias_of": "token",
@@ -264,7 +264,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}/{targets}"},
+			"templates": []any{"{schema}://{token}/{targets}"},
 			"tokens": map[string]any{
 				"schema": map[string]any{
 					"default":  "zalo",
@@ -273,7 +273,7 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"zalo"},
+					"values":   []any{"zalo"},
 				},
 				"target_chat_id": map[string]any{
 					"map_to":   "targets",
@@ -283,8 +283,8 @@ func init() {
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_chat_id"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_chat_id"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,
@@ -295,7 +295,7 @@ func init() {
 					"map_to":   "token",
 					"name":     "Bot Token",
 					"private":  true,
-					"regex":    []string{"^[0-9]+:[A-Z0-9_-]+$", "i"},
+					"regex":    []any{"^[0-9]+:[A-Z0-9_-]+$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -341,7 +341,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"low", "normal", "high", "critical"},
+					"values":   []any{"low", "normal", "high", "critical"},
 				},
 				"format": map[string]any{
 					"default":   "text",
@@ -349,9 +349,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"group": map[string]any{
 					"map_to":   "group",
@@ -375,7 +375,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"low", "normal", "high", "critical"},
+					"values":   []any{"low", "normal", "high", "critical"},
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -392,7 +392,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"priority": map[string]any{
 					"map_to":   "priority",
@@ -400,7 +400,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"low", "normal", "high", "critical"},
+					"values":   []any{"low", "normal", "high", "critical"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -443,7 +443,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"low", "normal", "high", "critical"},
+					"values":   []any{"low", "normal", "high", "critical"},
 				},
 				"token": map[string]any{
 					"alias_of": "token",
@@ -495,11 +495,11 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"low", "normal", "high", "critical"},
+					"values":   []any{"low", "normal", "high", "critical"},
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}"},
+			"templates": []any{"{schema}://{token}"},
 			"tokens": map[string]any{
 				"schema": map[string]any{
 					"default":  "youlmk",
@@ -508,13 +508,13 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"youlmk"},
+					"values":   []any{"youlmk"},
 				},
 				"token": map[string]any{
 					"map_to":   "token",
 					"name":     "Token or Key",
 					"private":  true,
-					"regex":    []string{"^(ylk_[a-z0-9]{32}|k_[a-z0-9]{14})$", "i"},
+					"regex":    []any{"^(ylk_[a-z0-9]{32}|k_[a-z0-9]{14})$", "i"},
 					"required": true,
 					"type":     "string",
 				},

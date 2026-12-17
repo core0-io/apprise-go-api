@@ -7,7 +7,7 @@ func init() {
 		"details": map[string]any{
 			"args": map[string]any{
 				"assignees": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "assignees",
 					"name":     "Assignees",
@@ -45,12 +45,12 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"markdown"},
+					"supported": []any{"markdown"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"labels": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "labels",
 					"name":     "Labels",
@@ -73,7 +73,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -140,7 +140,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}@{owner}/{repo}", "{schema}://{token}@{owner}/{repo}/{kind}", "{schema}://{token}@{owner}/{repo}/{kind}/{number}"},
+			"templates": []any{"{schema}://{token}@{owner}/{repo}", "{schema}://{token}@{owner}/{repo}/{kind}", "{schema}://{token}@{owner}/{repo}/{kind}/{number}"},
 			"tokens": map[string]any{
 				"kind": map[string]any{
 					"default":  "issues",
@@ -149,7 +149,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"issues", "pull", "discussions"},
+					"values":   []any{"issues", "pull", "discussions"},
 				},
 				"number": map[string]any{
 					"map_to":   "number",
@@ -163,7 +163,7 @@ func init() {
 					"map_to":   "owner",
 					"name":     "Owner",
 					"private":  false,
-					"regex":    []string{"^[a-z0-9-]+$", "i"},
+					"regex":    []any{"^[a-z0-9-]+$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -171,7 +171,7 @@ func init() {
 					"map_to":   "repo",
 					"name":     "Repository",
 					"private":  false,
-					"regex":    []string{"^[a-z0-9_.-]+$", "i"},
+					"regex":    []any{"^[a-z0-9_.-]+$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -182,13 +182,13 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"github"},
+					"values":   []any{"github"},
 				},
 				"token": map[string]any{
 					"map_to":   "token",
 					"name":     "Access Token",
 					"private":  true,
-					"regex":    []string{"^[a-z0-9_-]+$", "i"},
+					"regex":    []any{"^[a-z0-9_-]+$", "i"},
 					"required": true,
 					"type":     "string",
 				},

@@ -25,7 +25,7 @@ func init() {
 					"type":     "list:string",
 				},
 				"cto": map[string]any{
-					"default":  15,
+					"default":  15.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -73,13 +73,6 @@ func init() {
 					"required": false,
 					"type":     "choice:string",
 					"values":   []any{"starttls", "ssl", "insecure"},
-				},
-				"name": map[string]any{
-					"map_to":   "from_addr",
-					"name":     "From Name",
-					"private":  false,
-					"required": false,
-					"type":     "string",
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -151,7 +144,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -197,10 +190,10 @@ func init() {
 					"type":     "bool",
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,

@@ -7,7 +7,7 @@ func init() {
 		"details": map[string]any{
 			"args": map[string]any{
 				"bcc": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "bcc",
 					"name":     "Blind Carbon Copy",
@@ -16,7 +16,7 @@ func init() {
 					"type":     "list:string",
 				},
 				"cc": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "cc",
 					"name":     "Carbon Copy",
@@ -25,7 +25,7 @@ func init() {
 					"type":     "list:string",
 				},
 				"cto": map[string]any{
-					"default":  15,
+					"default":  15.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -46,9 +46,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"from": map[string]any{
 					"map_to":   "from_addr",
@@ -72,14 +72,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"starttls", "ssl", "insecure"},
-				},
-				"name": map[string]any{
-					"map_to":   "from_addr",
-					"name":     "From Name",
-					"private":  false,
-					"required": false,
-					"type":     "string",
+					"values":   []any{"starttls", "ssl", "insecure"},
 				},
 				"optional": map[string]any{
 					"default":  false,
@@ -96,7 +89,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"pgp": map[string]any{
 					"default":  "no",
@@ -105,7 +98,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"no", "sign", "encrypt"},
+					"values":   []any{"no", "sign", "encrypt"},
 				},
 				"pgpprv": map[string]any{
 					"default":  "",
@@ -132,7 +125,7 @@ func init() {
 					"type":     "bool",
 				},
 				"reply": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "reply_to",
 					"name":     "Reply To",
@@ -225,7 +218,7 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []string{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{host}:{port}/{targets}", "{schema}://{host}/{targets}", "{schema}://{user}@{host}", "{schema}://{user}@{host}/{targets}", "{schema}://{user}@{host}:{port}", "{schema}://{user}@{host}/{targets}", "{schema}://{user}@{host}:{port}/{targets}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}/{targets}", "{schema}://{user}:{password}@{host}:{port}", "{schema}://{user}:{password}@{host}:{port}/{targets}"},
+			"templates": []any{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{host}:{port}/{targets}", "{schema}://{host}/{targets}", "{schema}://{user}@{host}", "{schema}://{user}@{host}/{targets}", "{schema}://{user}@{host}:{port}", "{schema}://{user}@{host}/{targets}", "{schema}://{user}@{host}:{port}/{targets}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}/{targets}", "{schema}://{user}:{password}@{host}:{port}", "{schema}://{user}:{password}@{host}:{port}/{targets}"},
 			"tokens": map[string]any{
 				"host": map[string]any{
 					"map_to":   "host",
@@ -256,7 +249,7 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"deltachat", "deltachats"},
+					"values":   []any{"deltachat", "deltachats"},
 				},
 				"target_email": map[string]any{
 					"map_to":   "targets",
@@ -266,8 +259,8 @@ func init() {
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_email"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_email"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,

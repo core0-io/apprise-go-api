@@ -18,7 +18,7 @@ func init() {
 		"details": map[string]any{
 			"args": map[string]any{
 				"cto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -88,7 +88,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  30,
+					"default":  30.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -139,10 +139,10 @@ func init() {
 					"values":   []any{"1", "2"},
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,
@@ -159,7 +159,7 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://:{password}@{host}/{token}", "{schema}://:{password}@{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}"},
+			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://:{password}@{host}/{token}", "{schema}://:{password}@{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}:{port}{path}{token}"},
 			"tokens": map[string]any{
 				"host": map[string]any{
 					"map_to":   "host",
@@ -172,6 +172,14 @@ func init() {
 					"map_to":   "password",
 					"name":     "Password",
 					"private":  true,
+					"required": false,
+					"type":     "string",
+				},
+				"path": map[string]any{
+					"default":  "/",
+					"map_to":   "fullpath",
+					"name":     "Path",
+					"private":  false,
 					"required": false,
 					"type":     "string",
 				},

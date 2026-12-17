@@ -36,9 +36,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"from": map[string]any{
 					"alias_of": "sender",
@@ -68,7 +68,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -113,7 +113,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"tz": map[string]any{
 					"default":  nil,
@@ -151,7 +151,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{user}:{password}@{sender}/{targets}"},
+			"templates": []any{"{schema}://{user}:{password}@{sender}/{targets}"},
 			"tokens": map[string]any{
 				"password": map[string]any{
 					"map_to":   "password",
@@ -166,13 +166,13 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"mobilemessage", "mobilemsg"},
+					"values":   []any{"mobilemessage", "mobilemsg"},
 				},
 				"sender": map[string]any{
 					"map_to":   "source",
 					"name":     "Sender ID",
 					"private":  false,
-					"regex":    []string{"^\\+?[a-z0-9][a-z0-9 ()_.-]{1,19}$", "i"},
+					"regex":    []any{"^\\+?[a-z0-9][a-z0-9 ()_.-]{1,19}$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -181,13 +181,13 @@ func init() {
 					"name":     "Target Phone No",
 					"prefix":   "+",
 					"private":  false,
-					"regex":    []string{"^[0-9\\s)(+-]+$", "i"},
+					"regex":    []any{"^[0-9\\s)(+-]+$", "i"},
 					"required": false,
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_phone"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_phone"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,

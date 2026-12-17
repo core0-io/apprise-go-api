@@ -7,7 +7,7 @@ func init() {
 		"details": map[string]any{
 			"args": map[string]any{
 				"alert": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "alert",
 					"name":     "Alert Methods",
@@ -37,9 +37,9 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"from": map[string]any{
 					"alias_of": "from_addr",
@@ -59,7 +59,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"policy": map[string]any{
 					"map_to":   "policy",
@@ -112,7 +112,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"token": map[string]any{
 					"alias_of": "token",
@@ -145,7 +145,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}", "{schema}://{token}/{from_addr}", "{schema}://{token}/{targets}", "{schema}://{token}/{from_addr}/{targets}", "{schema}://{token}@{host}", "{schema}://{token}@{host}:{port}"},
+			"templates": []any{"{schema}://{token}", "{schema}://{token}/{from_addr}", "{schema}://{token}/{targets}", "{schema}://{token}/{from_addr}/{targets}", "{schema}://{token}@{host}", "{schema}://{token}@{host}:{port}"},
 			"tokens": map[string]any{
 				"from_addr": map[string]any{
 					"map_to":   "from_addr",
@@ -177,10 +177,10 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"betterstack"},
+					"values":   []any{"betterstack"},
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
+					"delim":    []any{"/"},
 					"group":    []any{},
 					"map_to":   "targets",
 					"name":     "Target Team",
@@ -236,15 +236,15 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"text"},
+					"supported": []any{"text"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"from": map[string]any{
 					"map_to":   "source",
 					"name":     "From Phone No",
 					"private":  false,
-					"regex":    []string{"^\\+?[0-9\\s)(+-]+$", "i"},
+					"regex":    []any{"^\\+?[0-9\\s)(+-]+$", "i"},
 					"required": false,
 					"type":     "string",
 				},
@@ -266,7 +266,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"profile": map[string]any{
 					"map_to":   "profile",
@@ -311,7 +311,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"tz": map[string]any{
 					"default":  nil,
@@ -341,7 +341,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{apikey}@{from_phone}", "{schema}://{apikey}@{from_phone}/{targets}"},
+			"templates": []any{"{schema}://{apikey}@{from_phone}", "{schema}://{apikey}@{from_phone}/{targets}"},
 			"tokens": map[string]any{
 				"apikey": map[string]any{
 					"map_to":   "apikey",
@@ -354,7 +354,7 @@ func init() {
 					"map_to":   "source",
 					"name":     "From Phone No",
 					"private":  false,
-					"regex":    []string{"^\\+?[0-9\\s)(+-]+$", "i"},
+					"regex":    []any{"^\\+?[0-9\\s)(+-]+$", "i"},
 					"required": true,
 					"type":     "string",
 				},
@@ -365,20 +365,20 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"telnyx"},
+					"values":   []any{"telnyx"},
 				},
 				"target_phone": map[string]any{
 					"map_to":   "targets",
 					"name":     "Target Phone No",
 					"prefix":   "+",
 					"private":  false,
-					"regex":    []string{"^[0-9\\s)(+-]+$", "i"},
+					"regex":    []any{"^[0-9\\s)(+-]+$", "i"},
 					"required": false,
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_phone"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_phone"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,

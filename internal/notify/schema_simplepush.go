@@ -45,12 +45,12 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []string{"markdown"},
+					"supported": []any{"markdown"},
 					"type":      "choice:string",
-					"values":    []string{"html", "markdown", "text"},
+					"values":    []any{"html", "markdown", "text"},
 				},
 				"links": map[string]any{
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 					"group":    []any{},
 					"map_to":   "links",
 					"name":     "Link",
@@ -73,7 +73,7 @@ func init() {
 					"private":  false,
 					"required": false,
 					"type":     "choice:string",
-					"values":   []string{"split", "truncate", "upstream"},
+					"values":   []any{"split", "truncate", "upstream"},
 				},
 				"priority": map[string]any{
 					"map_to":   "priority",
@@ -134,7 +134,7 @@ func init() {
 				},
 				"to": map[string]any{
 					"alias_of": "targets",
-					"delim":    []string{",", " "},
+					"delim":    []any{",", " "},
 				},
 				"topic_auth_token": map[string]any{
 					"map_to":   "topic_auth_token",
@@ -171,7 +171,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []string{"{schema}://{token}", "{schema}://{token}/{targets}", "{schema}://{password}@{token}", "{schema}://{password}@{token}/{targets}"},
+			"templates": []any{"{schema}://{token}", "{schema}://{token}/{targets}", "{schema}://{password}@{token}", "{schema}://{password}@{token}/{targets}"},
 			"tokens": map[string]any{
 				"password": map[string]any{
 					"map_to":   "password",
@@ -186,7 +186,7 @@ func init() {
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []string{"simplepush", "spush"},
+					"values":   []any{"simplepush", "spush"},
 				},
 				"target_member": map[string]any{
 					"map_to":   "targets",
@@ -204,8 +204,8 @@ func init() {
 					"type":     "string",
 				},
 				"targets": map[string]any{
-					"delim":    []string{"/"},
-					"group":    []string{"target_member", "target_topic"},
+					"delim":    []any{"/"},
+					"group":    []any{"target_member", "target_topic"},
 					"map_to":   "targets",
 					"name":     "Targets",
 					"private":  false,

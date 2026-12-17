@@ -14,7 +14,7 @@ func init() {
 					"type":     "string",
 				},
 				"cto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -93,7 +93,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -146,10 +146,10 @@ func init() {
 					"values":   []any{"v3.1.1", "v3.1", "v5.0"},
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,
@@ -157,7 +157,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{user}@{host}/{topic}", "{schema}://{user}@{host}:{port}/{topic}", "{schema}://{user}:{password}@{host}/{topic}", "{schema}://{user}:{password}@{host}:{port}/{topic}"},
+			"templates": []any{"{schema}://{host}/{topic}", "{schema}://{host}:{port}/{topic}", "{schema}://{user}@{host}/{topic}", "{schema}://{user}@{host}:{port}/{topic}", "{schema}://{user}:{password}@{host}/{topic}", "{schema}://{user}:{password}@{host}:{port}/{topic}"},
 			"tokens": map[string]any{
 				"host": map[string]any{
 					"map_to":   "host",
@@ -170,7 +170,7 @@ func init() {
 					"map_to":   "password",
 					"name":     "Password",
 					"private":  true,
-					"required": true,
+					"required": false,
 					"type":     "string",
 				},
 				"port": map[string]any{
@@ -210,7 +210,7 @@ func init() {
 					"map_to":   "user",
 					"name":     "User Name",
 					"private":  false,
-					"required": true,
+					"required": false,
 					"type":     "string",
 				},
 			},

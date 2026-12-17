@@ -126,7 +126,7 @@ func init() {
 					"delim":    []any{",", " "},
 				},
 				"cto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
@@ -158,6 +158,15 @@ func init() {
 					"required": false,
 					"type":     "string",
 				},
+				"mode": map[string]any{
+					"default":  "cloud",
+					"map_to":   "mode",
+					"name":     "Mode",
+					"private":  false,
+					"required": false,
+					"type":     "choice:string",
+					"values":   []any{"cloud", "private"},
+				},
 				"optional": map[string]any{
 					"default":  false,
 					"map_to":   "optional",
@@ -174,6 +183,14 @@ func init() {
 					"required": false,
 					"type":     "choice:string",
 					"values":   []any{"split", "truncate", "upstream"},
+				},
+				"path": map[string]any{
+					"default":  "/api/",
+					"map_to":   "fullpath",
+					"name":     "Path",
+					"private":  false,
+					"required": false,
+					"type":     "string",
 				},
 				"redirect": map[string]any{
 					"default":  true,
@@ -194,7 +211,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -237,10 +254,10 @@ func init() {
 					"type":     "bool",
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,
@@ -248,7 +265,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{bot_token}/{targets}"},
+			"templates": []any{"{schema}://{bot_token}/{targets}", "{schema}://{host}/{bot_token}/{targets}", "{schema}://{host}:{port}/{bot_token}/{targets}"},
 			"tokens": map[string]any{
 				"bot_token": map[string]any{
 					"map_to":   "bot_token",
@@ -257,14 +274,29 @@ func init() {
 					"required": true,
 					"type":     "string",
 				},
+				"host": map[string]any{
+					"map_to":   "host",
+					"name":     "Hostname",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
+				"port": map[string]any{
+					"map_to":   "port",
+					"max":      65535,
+					"min":      1,
+					"name":     "Port",
+					"private":  false,
+					"required": false,
+					"type":     "int",
+				},
 				"schema": map[string]any{
-					"default":  "revolt",
 					"map_to":   "schema",
 					"name":     "Schema",
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []any{"revolt"},
+					"values":   []any{"revolt", "revolts", "stoat", "stoats"},
 				},
 				"target_channel": map[string]any{
 					"map_to":   "targets",

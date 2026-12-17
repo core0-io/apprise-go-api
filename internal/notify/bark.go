@@ -382,6 +382,22 @@ func init() {
 		"category":           "native",
 		"details": map[string]any{
 			"args": map[string]any{
+				"action": map[string]any{
+					"map_to":   "action",
+					"name":     "Action",
+					"private":  false,
+					"required": false,
+					"type":     "choice:string",
+					"values":   []any{"alert", "none"},
+				},
+				"archive": map[string]any{
+					"default":  true,
+					"map_to":   "archive",
+					"name":     "Archive",
+					"private":  false,
+					"required": false,
+					"type":     "bool",
+				},
 				"badge": map[string]any{
 					"map_to":   "badge",
 					"min":      0,
@@ -412,13 +428,28 @@ func init() {
 					"required": false,
 					"type":     "string",
 				},
+				"copy": map[string]any{
+					"map_to":   "copy",
+					"name":     "Copy Content",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
 				"cto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "cto",
 					"name":     "Socket Connect Timeout",
 					"private":  false,
 					"required": false,
 					"type":     "float",
+				},
+				"delete": map[string]any{
+					"default":  false,
+					"map_to":   "delete",
+					"name":     "Delete Notification",
+					"private":  false,
+					"required": false,
+					"type":     "bool",
 				},
 				"emojis": map[string]any{
 					"default":  false,
@@ -448,6 +479,13 @@ func init() {
 				"icon": map[string]any{
 					"map_to":   "icon",
 					"name":     "Icon URL",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
+				"id": map[string]any{
+					"map_to":   "notification_id",
+					"name":     "Notification ID",
 					"private":  false,
 					"required": false,
 					"type":     "string",
@@ -511,7 +549,7 @@ func init() {
 					"type":     "int",
 				},
 				"rto": map[string]any{
-					"default":  4,
+					"default":  4.0,
 					"map_to":   "rto",
 					"name":     "Socket Read Timeout",
 					"private":  false,
@@ -534,9 +572,24 @@ func init() {
 					"required": false,
 					"type":     "bool",
 				},
+				"subtitle": map[string]any{
+					"map_to":   "subtitle",
+					"name":     "Subtitle",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
 				"to": map[string]any{
 					"alias_of": "targets",
 					"delim":    []any{",", " "},
+				},
+				"ttl": map[string]any{
+					"map_to":   "ttl",
+					"min":      1,
+					"name":     "Time To Live",
+					"private":  false,
+					"required": false,
+					"type":     "int",
 				},
 				"tz": map[string]any{
 					"default":  nil,
@@ -564,10 +617,10 @@ func init() {
 					"type":     "int",
 				},
 				"wait": map[string]any{
-					"default":  0,
+					"default":  0.0,
 					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
+					"max":      20.0,
+					"min":      0.0,
 					"name":     "Inter-Retry Wait",
 					"private":  false,
 					"required": false,
