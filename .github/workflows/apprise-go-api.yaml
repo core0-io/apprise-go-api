@@ -1,0 +1,148 @@
+name: apprise-go-api
+
+# Builds the apprise-go-api image (cmd/apprise-go-api): checks the generated
+# scheme table is current, runs the tests and govulncheck, builds the image,
+# scans it with Trivy and, on main only, pushes it if the scan is clean. Weekly
+# too, so the Chainguard base's CA certificates and tzdata stay current.
+#
+# Images go to ghcr.io/<owner>/apprise-go-api. A second registry is pushed to
+# when the repository has the secrets MIRROR_REGISTRY (the registry host),
+# MIRROR_IMAGE (the image name there, host included, without a tag),
+# MIRROR_REGISTRY_USERNAME and MIRROR_REGISTRY_PASSWORD. They are secrets so
+# the mirror never appears in this public repository or in clear in its logs.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apprise-go-api-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE_NAME: apprise-go-api
+  BUILD_IMAGE: cgr.dev/chainguard/go:latest
+  RUNTIME_IMAGE: cgr.dev/chainguard/static:latest
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      MIRROR: ${{ secrets.MIRROR_REGISTRY }}
+      MIRROR_IMAGE: ${{ secrets.MIRROR_IMAGE }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Generated scheme table is current
+        working-directory: cmd/apprise-go-api
+        run: |
+          go run ./internal/gen "$RUNNER_TEMP/schemes_gen.go"
+          diff -u schemes_gen.go "$RUNNER_TEMP/schemes_gen.go" || {
+            echo "::error::schemes_gen.go is stale: run go generate ./cmd/apprise-go-api/... and commit"
+            exit 1
+          }
+
+      - name: Vet and test
+        run: go vet ./cmd/apprise-go-api/... && go test -race ./cmd/apprise-go-api/...
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+      - name: Version and tags
+        id: meta
+        run: |
+          base=$(sed -n 's/^var Version = "\([^"]*\)"/\1/p' internal/version/version.go)
+          version="${base}-${GITHUB_SHA::7}"
+          owner=$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo 'tags<<EOF'
+            echo "ghcr.io/$owner/$IMAGE_NAME:$version"
+            echo "ghcr.io/$owner/$IMAGE_NAME:latest"
+            if [ -n "$MIRROR" ] && [ -n "$MIRROR_IMAGE" ]; then
+              echo "$MIRROR_IMAGE:$version"
+              echo "$MIRROR_IMAGE:latest"
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build for scanning
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          pull: true
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:scan
+          build-args: |
+            BUILD_IMAGE=${{ env.BUILD_IMAGE }}
+            RUNTIME_IMAGE=${{ env.RUNTIME_IMAGE }}
+            VERSION=${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trivy scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --image-src docker \
+            --scanners vuln --ignore-unfixed --exit-code 1 \
+            --severity HIGH,CRITICAL ${{ env.IMAGE_NAME }}:scan
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to the mirror registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.MIRROR != '' && env.MIRROR_IMAGE != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ secrets.MIRROR_REGISTRY }}
+          username: ${{ secrets.MIRROR_REGISTRY_USERNAME }}
+          password: ${{ secrets.MIRROR_REGISTRY_PASSWORD }}
+
+      - name: Build and push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            BUILD_IMAGE=${{ env.BUILD_IMAGE }}
+            RUNTIME_IMAGE=${{ env.RUNTIME_IMAGE }}
+            VERSION=${{ steps.meta.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=apprise-go-api
+            org.opencontainers.image.description=Stateless HTTP API over apprise-go, egress-filtered
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.licenses=BSD-2-Clause
+          # SBOM and provenance attestations go with the image, so a later
+          # scan has the component list without unpacking the binary.
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha

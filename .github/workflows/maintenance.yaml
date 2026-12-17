@@ -1,0 +1,146 @@
+name: maintenance
+
+# Weekly, or by hand:
+#
+#  deps      upgrades every Go dependency (go get -u ./... && go mod tidy),
+#            regenerates apprise-go-api's scheme table and opens a pull
+#            request, so a fixed vulnerability arrives as a reviewed change
+#            rather than as a failed build.
+#
+#  releases  opens an issue when Apprise (caronc/apprise) has a release newer
+#            than the one this library follows, with a brief for porting
+#            straight to it, and another when upstream apprise-go
+#            (unraid/apprise-go) has a release newer than the one this fork is
+#            based on, to merge it.
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Upgrade and regenerate
+        run: |
+          go get -u ./...
+          go mod tidy
+          go generate ./cmd/apprise-go-api/...
+
+      - name: Test
+        run: go vet ./... && go test ./...
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8.1.4
+        with:
+          branch: maintenance/deps
+          commit-message: "chore(deps): upgrade Go dependencies"
+          title: "chore(deps): upgrade Go dependencies"
+          body: |
+            `go get -u ./... && go mod tidy`, with apprise-go-api's
+            `schemes_gen.go` regenerated.
+
+            Review any `schemes_gen.go` change: a scheme whose class moved
+            (a new third-party module makes it `unknown`) needs a look before
+            merging.
+
+  releases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open issues for newer releases
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const src = fs.readFileSync('internal/version/version.go', 'utf8');
+            const base = src.match(/^var Version = "([^"]+)"/m)[1];
+            const ours = src.match(/^var UpstreamVersion = "([^"]+)"/m)[1];
+            const newer = (a, b) => {
+              const [x, y] = [a, b].map(v => v.split('.').map(Number));
+              for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+              return false;
+            };
+            const open = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'open', per_page: 100 });
+            const already = prefix => open.some(i => i.title.startsWith(prefix));
+
+            // Apprise itself
+            const { data: rel } = await github.rest.repos.getLatestRelease({ owner: 'caronc', repo: 'apprise' });
+            const latest = rel.tag_name.replace(/^v/, '');
+            if (!newer(latest, ours)) {
+              core.info(`follows Apprise ${ours}; the latest is ${latest}`);
+            } else if (already('Port Apprise ')) {
+              core.info('an Apprise port issue is already open');
+            } else {
+              const { data: releases } = await github.rest.repos.listReleases({ owner: 'caronc', repo: 'apprise', per_page: 30 });
+              const between = releases
+                .map(r => ({ v: r.tag_name.replace(/^v/, ''), url: r.html_url }))
+                .filter(r => /^\d+\.\d+\.\d+$/.test(r.v) && newer(r.v, ours) && !newer(r.v, latest))
+                .reverse();
+              const body = [
+                `Apprise **${latest}** is out; this library follows **${ours}**.`,
+                '',
+                `### Changes since ${ours} (the release notes to read)`,
+                ...between.map(r => `- [${r.v}](${r.url})`),
+                '',
+                '### Brief',
+                `Port straight to **${latest}** in one change, not release by release: the target is ${latest}'s behaviour, so work from the diff between the two tags (\`git diff v${ours} v${latest} -- apprise/plugins\` in caronc/apprise) and use the notes above to understand it.`,
+                '',
+                '1. Read `PROCESS.md` (environment, parity harness) and `PORTS.md` (earlier ports, open gaps).',
+                `2. Clone \`caronc/apprise\` at v${latest} beside this repository as \`../apprise\` (the parity reference) and run \`bash scripts/ci/setup_parity_env.sh\`.`,
+                `3. Set \`UpstreamVersion\` in \`internal/version/version.go\` to ${latest} and refresh existing metadata: \`go run ./internal/tools/schema_gen\`.`,
+                '4. Port changed providers (regenerate goldens with `update_golden.py`, add cases for new behaviour) and each new service: provider under `internal/notify/`, then `scaffold_provider.py`, cases and `update_golden.py`. A service not ported goes in `internal/notify/unsupported.go`.',
+                '5. `go test ./...` and `bash scripts/ci/run_parity_tests.sh` must pass, apart from the gaps PORTS.md records.',
+                '6. `go generate ./cmd/apprise-go-api/...` and **review the `schemes_gen.go` diff**: every new scheme is classified http (enabled by default, egress-filtered), socket, local or unknown; pin a wrong one in `cmd/apprise-go-api/policy.json` with a reason.',
+                '7. Add the port to `PORTS.md`. One commit per provider or feature, conventional commit messages.',
+                '',
+                'Security advisories in Apprise\'s YAML configuration loading do not affect apprise-go-api, which never loads Apprise configuration; say so rather than porting config-loader changes.',
+              ].join('\n');
+              const title = `Port Apprise ${latest} (follows ${ours})`;
+              await github.rest.issues.create({ ...context.repo, title, body });
+              core.notice(`opened: ${title}`);
+            }
+
+            // upstream apprise-go, the base of this fork
+            const { data: up } = await github.rest.repos.getLatestRelease({ owner: 'unraid', repo: 'apprise-go' });
+            const upv = up.tag_name.replace(/^v/, '');
+            if (!newer(upv, base)) {
+              core.info(`based on apprise-go ${base}; the latest is ${upv}`);
+            } else if (already('Merge upstream apprise-go ')) {
+              core.info('an upstream merge issue is already open');
+            } else {
+              const title = `Merge upstream apprise-go ${upv} (based on ${base})`;
+              const body = [
+                `unraid/apprise-go **${up.tag_name}** is out ([notes](${up.html_url})); this fork is based on **v${base}**.`,
+                '',
+                '```bash',
+                'git remote add upstream https://github.com/unraid/apprise-go.git  # once',
+                `git fetch upstream --tags && git merge ${up.tag_name}`,
+                '```',
+                '',
+                `Resolve conflicts in favour of our port where upstream follows an older Apprise release, keep \`UpstreamVersion\` at ours, set \`Version\` to ${upv}, then \`go test ./...\`, \`go generate ./cmd/apprise-go-api/...\` (review the \`schemes_gen.go\` diff) and record the merge in PORTS.md.`,
+              ].join('\n');
+              await github.rest.issues.create({ ...context.repo, title, body });
+              core.notice(`opened: ${title}`);
+            }
