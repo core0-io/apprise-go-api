@@ -24,7 +24,7 @@ import (
 //
 // The token is used as given. Providers' access tokens usually expire (an
 // hour for Google and Microsoft), so this suits a long-lived token, or one
-// something else refreshes through PUT /email/settings.
+// something else refreshes by rewriting APPRISE_SMTP_FILE.
 
 // xoauth2 is the SASL XOAUTH2 mechanism. Like smtp.PlainAuth it refuses to
 // send the token over a connection that is not encrypted, except to

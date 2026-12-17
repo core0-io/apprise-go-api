@@ -37,8 +37,9 @@ type config struct {
 	schemes    map[string]schemeClass
 	allow      []netip.Prefix
 	maxTargets int
-	smtp       *smtpConfig
-	adminToken string
+	smtp       *smtpConfig // from APPRISE_SMTP_FILE when set, else APPRISE_SMTP_*
+	smtpSource string      // file, env or none
+	smtpFile   string
 }
 
 func loadConfig(getenv func(string) string) (config, error) {
@@ -71,12 +72,19 @@ func loadConfig(getenv func(string) string) (config, error) {
 		}
 		c.maxTargets = n
 	}
-	if c.smtp, err = loadSMTP(getenv); err != nil {
-		return c, err
-	}
-	c.adminToken = getenv("APPRISE_ADMIN_TOKEN")
-	if c.adminToken != "" && len(c.adminToken) < 16 {
-		return c, errors.New("APPRISE_ADMIN_TOKEN must be at least 16 characters")
+	if c.smtpFile = getenv("APPRISE_SMTP_FILE"); c.smtpFile != "" {
+		if getenv("APPRISE_SMTP_HOST") != "" {
+			return c, errors.New("set APPRISE_SMTP_FILE or APPRISE_SMTP_*, not both")
+		}
+		if c.smtp, err = loadSMTPFile(c.smtpFile); err != nil {
+			return c, fmt.Errorf("APPRISE_SMTP_FILE: %w", err)
+		}
+		c.smtpSource = "file"
+	} else {
+		if c.smtp, err = loadSMTP(getenv); err != nil {
+			return c, err
+		}
+		c.smtpSource = "env"
 	}
 	return c, nil
 }
@@ -92,11 +100,6 @@ func main() {
 		os.Exit(1)
 	}
 	installEgress(cfg.allow)
-	settings, err := loadSettingsStore(os.Getenv)
-	if err != nil {
-		slog.Error("config", "err", err)
-		os.Exit(1)
-	}
 
 	var socket []string
 	for s, c := range cfg.schemes {
@@ -106,15 +109,18 @@ func main() {
 	}
 	slog.Info("starting", "version", version, "listen", cfg.listen, "apprise_go", appriseGoVersion, "apprise", appriseVersion,
 		"schemes", len(cfg.schemes), "socket_schemes", strings.Join(socket, ","),
-		"allow_cidrs", len(cfg.allow), "smtp_default", cfg.smtp.configured(), "smtp_runtime", settings != nil)
+		"allow_cidrs", len(cfg.allow), "smtp", cfg.smtp.configured(), "smtp_source", cfg.smtpSource)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	s := newServer(cfg)
-	if settings != nil {
-		s.settings = settings
-		go settings.watch(ctx)
-	}
+	hup := make(chan os.Signal, 1)
+	signal.Notify(hup, syscall.SIGHUP)
+	go func() {
+		for range hup {
+			s.reload()
+		}
+	}()
 
 	srv := &http.Server{
 		Addr:              cfg.listen,
@@ -147,8 +153,8 @@ type server struct {
 	// package state, swapped in and out around the send, so two at once could
 	// run under each other's timeouts. Notification volume makes this cheap.
 	send sync.Mutex
-	// settings is the runtime SMTP store, nil when not configured.
-	settings *settingsStore
+	// mail is the SMTP server in use, replaced on SIGHUP.
+	mail mailHolder
 	// deliver is apprise.Send, replaceable in tests.
 	deliver func(url, body string, opts ...apprise.Option) error
 	// sendOAuth2 sends to an XOAUTH2 server, which apprise-go cannot.
@@ -156,9 +162,11 @@ type server struct {
 }
 
 func newServer(cfg config) *server {
-	return &server{cfg: cfg, sendOAuth2: sendOAuth2, deliver: func(u, body string, opts ...apprise.Option) error {
+	s := &server{cfg: cfg, sendOAuth2: sendOAuth2, deliver: func(u, body string, opts ...apprise.Option) error {
 		return apprise.Send([]string{u}, body, opts...)
 	}}
+	s.mail.set(cfg.smtp, cfg.smtpSource)
+	return s
 }
 
 func (s *server) routes() http.Handler {
@@ -172,8 +180,7 @@ func (s *server) routes() http.Handler {
 	mux.Handle("POST /webhook", s.auth(http.HandlerFunc(s.handleWebhook)))
 	mux.Handle("GET /email", s.auth(http.HandlerFunc(s.handleEmailSettings)))
 	mux.Handle("POST /email", s.auth(http.HandlerFunc(s.handleEmail)))
-	mux.Handle("PUT /email/settings", s.admin(http.HandlerFunc(s.handlePutEmailSettings)))
-	mux.Handle("DELETE /email/settings", s.admin(http.HandlerFunc(s.handleDeleteEmailSettings)))
+	mux.Handle("POST /email/check", s.auth(http.HandlerFunc(s.handleEmailCheck)))
 	return mux
 }
 
@@ -182,22 +189,6 @@ func (s *server) auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got := []byte(r.Header.Get("Authorization"))
 		if subtle.ConstantTimeCompare(got, want) != 1 {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
-}
-
-// admin guards settings changes: APPRISE_ADMIN_TOKEN when set, so a service
-// that only sends cannot repoint the cluster's mail; otherwise the token.
-func (s *server) admin(next http.Handler) http.Handler {
-	if s.cfg.adminToken == "" {
-		return s.auth(next)
-	}
-	want := []byte("Bearer " + s.cfg.adminToken)
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			return
 		}

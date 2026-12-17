@@ -69,16 +69,27 @@ Each recipient gets their own message. Recipients must be bare addresses (no
 names, commas or spaces, which apprise-go would split into more recipients);
 the subject must be one line. 503 when no server is configured.
 
-The server has two layers:
+The server comes from the environment (`APPRISE_SMTP_*`) or from a file
+(`APPRISE_SMTP_FILE`), not both. The file is read at startup and again on
+**SIGHUP**, so the server can change without a restart; whatever writes the
+file owns the setting (an operator, a mounted secret, an orchestrator's
+template, such as a Nomad template with `change_mode = "signal"`). It is one
+JSON object:
 
-- **default** -- `APPRISE_SMTP_*`, from the environment.
-- **custom** -- set at runtime (for example from an admin UI) with
-  `PUT /email/settings`, kept in Consul KV and
-  followed by every instance with blocking queries; `DELETE /email/settings`
-  reverts to the default. The password is sealed with AES-256-GCM under
-  `APPRISE_SETTINGS_KEY` before it reaches Consul, and a `PUT` without a
-  password keeps the current one for the same username. An instance that
-  cannot open a stored value keeps the last good one rather than falling back.
+```json
+{"host": "smtp.example.com", "port": 587, "username": "relay", "password": "…",
+ "from": "Alerts <alerts@example.com>", "mode": "starttls", "verify": true, "auth": "plain"}
+```
+
+Every field but `host` and `from` is optional; `port` and `verify` may be
+strings, as a template rendering every field alike produces. A missing file,
+or one without a host, means no server. A reload that fails (unreadable,
+invalid) keeps the server already loaded and logs why.
+
+`POST /email/check` (Bearer) validates a server in the file's shape without
+using or keeping it, so a writer can refuse a bad one before writing: 200 with
+the server as it would be used (defaults filled in, no password), or 400 with
+the reason.
 
 **OAuth2 servers** (`auth: "oauth2"`): apprise-go's
 mailto plugin only speaks AUTH PLAIN, so these are sent by apprise-go-api
@@ -86,11 +97,10 @@ itself with `net/smtp` and SASL XOAUTH2, one single-part message per
 recipient, over the same `starttls`/`ssl` modes. The token is used as given
 and never sent unencrypted (except to localhost). Providers' access tokens
 usually expire within the hour, so this suits a long-lived token or one
-refreshed through `PUT /email/settings`.
+refreshed by rewriting the file.
 
-`GET /email` (Bearer) describes the server in use -- `source` is `custom`,
-`default` or `none` -- without the password, and without the default's
-username (an AWS key id for SES).
+`GET /email` (Bearer) describes the server in use -- `source` is `file`,
+`env` or `none` -- without its username or password.
 
 ## Configuration
 
@@ -100,13 +110,11 @@ username (an AWS key id for SES).
 | `APPRISE_SCHEMES` | Comma-separated schemes to enable. Empty = every `http`-class scheme. `@http` stands for that set, so `@http,mailtos` adds SMTP |
 | `APPRISE_ALLOW_CIDRS` | Ranges exempt from the egress filter, e.g. an internal ntfy |
 | `APPRISE_MAX_TARGETS` | URLs per request (default 20) |
-| `APPRISE_ADMIN_TOKEN` | Required for `PUT`/`DELETE /email/settings` when set; otherwise `APPRISE_TOKEN` |
-| `APPRISE_SMTP_HOST` / `_PORT` / `_MODE` | Default SMTP server; mode `starttls` (587), `ssl` (465) or `insecure` (25) |
+| `APPRISE_SMTP_FILE` | The SMTP server as a JSON file, re-read on SIGHUP (above). Not with `APPRISE_SMTP_*` |
+| `APPRISE_SMTP_HOST` / `_PORT` / `_MODE` | The SMTP server, from the environment; mode `starttls` (587), `ssl` (465) or `insecure` (25) |
 | `APPRISE_SMTP_USERNAME` / `_PASSWORD` (`_PASSWORD_FILE`) | Its credentials |
 | `APPRISE_SMTP_AUTH` | `plain` (default, AUTH PLAIN through apprise-go) or `oauth2` (SASL XOAUTH2; the password is the bearer token) |
 | `APPRISE_SMTP_FROM` / `_VERIFY` | Sender (`Name <addr>` allowed); TLS verification (default `true`) |
-| `APPRISE_CONSUL_ADDR` / `_TOKEN` / `_KEY` | Runtime settings store (key default `apprise-go-api/smtp`); needs read/write on that key only |
-| `APPRISE_SETTINGS_KEY` (`_FILE`) | ≥32 chars; seals the stored password. Required with `APPRISE_CONSUL_ADDR` |
 | `APPRISE_LISTEN` | Default `:8000` |
 | `APPRISE_LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` |
 
@@ -136,9 +144,6 @@ source (SSA, following each plugin's constructor and methods):
 `socket` schemes bypass the filter: enable them only for URLs trusted callers
 build. Email does not need one: `/email` points the mailto plugin at the
 operator's server only, and `mailto` stays off for `/notify`.
-
-Consul is reached on its own transport, outside the filter (it is on the
-private network the filter refuses).
 
 Sends are serialised (apprise-go keeps per-send HTTP options in package state).
 

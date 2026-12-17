@@ -25,10 +25,9 @@ import (
 // caller-supplied mailto:// URL on /notify stays disabled unless named in
 // APPRISE_SCHEMES.
 //
-// Two layers: the default from APPRISE_SMTP_* (the job's Nomad variable, e.g.
-// SES), and a custom server set at runtime from the admin portal through
-// PUT /email/settings, kept in Consul KV and followed by every instance
-// (settings.go). The custom one wins while it exists; DELETE reverts.
+// From APPRISE_SMTP_*, or from APPRISE_SMTP_FILE, re-read on SIGHUP so the
+// server can change without a restart (smtpfile.go). Whatever writes that
+// file owns the setting; this service only reads it.
 
 type smtpConfig struct {
 	Host     string `json:"host"`
@@ -206,14 +205,10 @@ type emailResponse struct {
 }
 
 // handleEmailSettings describes the server mail goes through now, without
-// its password.
+// its credentials.
 func (s *server) handleEmailSettings(w http.ResponseWriter, _ *http.Request) {
 	c, source := s.smtp()
-	out := map[string]any{
-		"configured":      c.configured(),
-		"source":          source,
-		"runtime_updates": s.settings != nil,
-	}
+	out := map[string]any{"configured": c.configured(), "source": source}
 	if c.configured() {
 		out["host"] = c.Host
 		out["port"] = c.Port
@@ -222,98 +217,41 @@ func (s *server) handleEmailSettings(w http.ResponseWriter, _ *http.Request) {
 		out["verify"] = c.Verify
 		out["auth"] = c.Auth
 		out["authenticated"] = c.Username != ""
-		// The portal edits a custom server and needs its username; the
-		// default's is the operator's (an AWS key id for SES), so it is not
-		// shown.
-		if source == "custom" {
-			out["username"] = c.Username
-		}
-	}
-	if d := s.cfg.smtp; d.configured() {
-		out["default"] = map[string]any{"host": d.Host, "port": d.Port, "from": d.From, "mode": d.Mode}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
 
-// settingsRequest is a runtime update. A nil password keeps the current
-// custom server's, so the portal can edit other fields without seeing it.
-type settingsRequest struct {
-	Host     string  `json:"host"`
-	Port     int     `json:"port"`
-	Username string  `json:"username"`
-	Password *string `json:"password"`
-	From     string  `json:"from"`
-	Mode     string  `json:"mode"`
-	Verify   *bool   `json:"verify"`
-	Auth     string  `json:"auth"`
-}
-
-func (s *server) handlePutEmailSettings(w http.ResponseWriter, r *http.Request) {
-	if s.settings == nil {
-		writeJSON(w, http.StatusNotImplemented, map[string]string{"error": "runtime SMTP settings are not enabled (APPRISE_CONSUL_ADDR and APPRISE_SETTINGS_KEY)"})
-		return
-	}
+// handleEmailCheck validates a server in APPRISE_SMTP_FILE's shape without
+// using or keeping it, so whatever writes the file can refuse a bad one
+// first. It answers the server as it would be used (defaults filled in),
+// without the password.
+func (s *server) handleEmailCheck(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
-	var req settingsRequest
-	if err := dec.Decode(&req); err != nil {
+	var f smtpFile
+	if err := dec.Decode(&f); err != nil {
 		badRequest(w, "invalid request: "+err.Error())
 		return
 	}
-	c := &smtpConfig{Host: req.Host, Port: req.Port, Username: req.Username, From: req.From, Mode: req.Mode, Auth: req.Auth, Verify: true}
-	if req.Verify != nil {
-		c.Verify = *req.Verify
+	c, err := f.config()
+	if err == nil && c == nil {
+		err = errors.New("host is required")
 	}
-	switch {
-	case req.Password != nil:
-		c.Password = *req.Password
-	case c.Username != "":
-		cur := s.settings.current()
-		if cur == nil || cur.Username != c.Username || cur.Auth != normalisedAuth(c.Auth) {
-			badRequest(w, "password is required for a new username")
-			return
-		}
-		c.Password = cur.Password
-	}
-	if err := c.normalise(); err != nil {
+	if err != nil {
 		badRequest(w, err.Error())
 		return
 	}
-	if err := s.settings.put(r.Context(), c); err != nil {
-		slog.Error("email settings: save", "err", err)
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "could not save the settings"})
-		return
-	}
-	slog.Info("email settings: custom server set", "host", c.Host, "port", c.Port, "mode", c.Mode)
-	s.handleEmailSettings(w, r)
-}
-
-func (s *server) handleDeleteEmailSettings(w http.ResponseWriter, r *http.Request) {
-	if s.settings == nil {
-		writeJSON(w, http.StatusNotImplemented, map[string]string{"error": "runtime SMTP settings are not enabled"})
-		return
-	}
-	if err := s.settings.delete(r.Context()); err != nil {
-		slog.Error("email settings: delete", "err", err)
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "could not delete the settings"})
-		return
-	}
-	slog.Info("email settings: custom server removed, back to the default")
-	s.handleEmailSettings(w, r)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"host": c.Host, "port": c.Port, "username": c.Username, "from": c.From,
+		"mode": c.Mode, "verify": c.Verify, "auth": c.Auth,
+	})
 }
 
 // smtp is the server mail goes through now, and where it came from.
 func (s *server) smtp() (*smtpConfig, string) {
-	if s.settings != nil {
-		if c := s.settings.current(); c.configured() {
-			return c, "custom"
-		}
-	}
-	if s.cfg.smtp.configured() {
-		return s.cfg.smtp, "default"
-	}
-	return nil, "none"
+	m := s.mail.get()
+	return m.cfg, m.source
 }
 
 // handleEmail sends one message to each recipient separately, so recipients
@@ -404,11 +342,3 @@ func firstEmailError(r emailResponse) string {
 	return ""
 }
 
-// normalisedAuth is how normalise will spell an auth value.
-func normalisedAuth(a string) string {
-	a = strings.ToLower(strings.TrimSpace(a))
-	if a == "" {
-		return "plain"
-	}
-	return a
-}

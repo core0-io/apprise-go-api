@@ -33,8 +33,8 @@ curl -H "Authorization: Bearer change-me-to-16-chars+" localhost:8000/notify \
 - `POST /webhook`: one pre-rendered JSON payload (Slack attachments, a Teams
   card) to one URL.
 - `POST /email`: mail through the operator's SMTP server, so callers never hold
-  SMTP credentials. The server can be changed at runtime and supports OAuth2
-  (XOAUTH2) servers.
+  SMTP credentials. The server can come from a file re-read on SIGHUP, so it
+  changes without a restart, and OAuth2 (XOAUTH2) servers are supported.
 - **Egress filter.** Every outgoing connection is checked against the resolved
   address, and private, loopback, link-local and metadata ranges are refused.
 - **Scheme classes.** At build time, static analysis classifies each plugin as
