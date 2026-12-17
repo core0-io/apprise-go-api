@@ -341,4 +341,3 @@ func firstEmailError(r emailResponse) string {
 	}
 	return ""
 }
-
