@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/v0.4.1...139a19c887a507553b538ca00d9c611819906abf) - 2026-12-17
+## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-1...d86f1ba2c2fda5c3059cb8cb11d8bd7eec0a34c6)
+
+## [2.4.0-1](https://github.com/core0-io/apprise-go-api/compare/v0.4.1...2.4.0-1) - 2026-12-17
 
 ### Features
 * **api:** apprise-go-api, an HTTP service over the library ([ef231a0](https://github.com/core0-io/apprise-go-api/commit/ef231a0a854c847454661cd62cd686349ff9ab74))
