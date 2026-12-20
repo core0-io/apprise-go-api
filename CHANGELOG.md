@@ -1,6 +1,14 @@
 # Changelog
 
-## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-1...d86f1ba2c2fda5c3059cb8cb11d8bd7eec0a34c6)
+## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-1...d90015a602e0d99a29ffa9aa2c20470f112bc948)
+
+### ⚠ BREAKING CHANGES
+* **api:** drop the operator SMTP server; filter mailto through egress ([52bcb40](https://github.com/core0-io/apprise-go-api/commit/52bcb40bb492e27efe64509b59ec54cf6e9091b1))
+* **api:** read the SMTP server from a file reloaded on SIGHUP ([ce9cef5](https://github.com/core0-io/apprise-go-api/commit/ce9cef5d4913412d8137b607a8873af4f14da03a))
+
+### Features
+* **api:** drop the operator SMTP server; filter mailto through egress ([52bcb40](https://github.com/core0-io/apprise-go-api/commit/52bcb40bb492e27efe64509b59ec54cf6e9091b1))
+* **api:** read the SMTP server from a file reloaded on SIGHUP ([ce9cef5](https://github.com/core0-io/apprise-go-api/commit/ce9cef5d4913412d8137b607a8873af4f14da03a))
 
 ## [2.4.0-1](https://github.com/core0-io/apprise-go-api/compare/v0.4.1...2.4.0-1) - 2026-12-17
 
