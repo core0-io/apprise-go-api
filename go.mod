@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.5
 
 require (
-	github.com/gomarkdown/markdown v0.0.0-20261215180856-35ec7f0082ab
+	github.com/gomarkdown/markdown v0.0.0-20261227231109-59453900a357
 	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
 )
