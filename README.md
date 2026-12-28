@@ -1,266 +1,115 @@
-# apprise-go
+# apprise-go-api
 
-<div align="center">
+A stateless, hardened HTTP API for sending notifications, built on a Go port of
+[Apprise](https://github.com/caronc/apprise), Chris Caron's notification
+library. Send one message to Slack, Discord, Telegram, ntfy, email, webhooks
+and 200+ other services from a single static binary, with no Python runtime.
 
-**A Go port of Apprise - Push Notifications That Work with Everything**
+The Go port is [unraid/apprise-go](https://github.com/unraid/apprise-go), which
+this repository is forked from and follows. Upstream ports each Apprise release
+(it matches **Apprise 2.4.0**) and checks it with its parity harness, which
+replays the same notifications through Python Apprise and the Go port and
+compares every request. On top of upstream, this repository:
 
-[![GitHub Release](https://img.shields.io/github/v/release/unraid/apprise-go)](https://github.com/unraid/apprise-go/releases)
-[![License](https://img.shields.io/github/license/unraid/apprise-go)](LICENSE)
-[![Go Version](https://img.shields.io/github/go-mod/go-version/unraid/apprise-go)](go.mod)
-[![Parity](https://github.com/unraid/apprise-go/actions/workflows/parity.yml/badge.svg)](https://github.com/unraid/apprise-go/actions/workflows/parity.yml)
+- **adds the HTTP API** ([cmd/apprise-go-api](cmd/apprise-go-api/README.md));
+- **carries a few provider fixes** upstream does not have yet, each with parity
+  cases against Apprise 2.4.0. [PORTS.md](PORTS.md) lists them and the fork's
+  history.
 
-[Features](#features) • [Installation](#installation) • [Usage](#usage) • [Releases](#releases) • [Contributing](#contributing)
+Not affiliated with or endorsed by the Apprise project or by upstream
+apprise-go.
 
-Latest parity report: [GitHub Actions parity workflow](https://github.com/unraid/apprise-go/actions/workflows/parity.yml)
-
-</div>
-
----
-
-## About
-
-apprise-go is a Go port of [Apprise](https://github.com/caronc/apprise) by Chris Caron. It aims to provide the same powerful notification capabilities in a standalone, compiled binary with no runtime dependencies.
-
-> **Note:** This project is not affiliated with or endorsed by the upstream Apprise project.
-
-## Features
-
-- **Multi-Platform Support**: Send notifications to 100+ services
-- **Standalone Binary**: No Python runtime required
-- **Cross-Platform**: Linux, macOS, and Windows builds
-- **CLI Interface**: Easy command-line usage
-- **Storage Support**: Persistent notification configurations
-- **Schema Details**: Full service configuration information
-
-## Upstream compatibility
-
-This port targets Apprise **2.4.0**. The Go package has its own release version.
-The parity workflow compares schemas, URL validation, complete request sequences,
-formatting and retry behavior against that pinned Python reference.
-
-AMQP supports both 0.9.1 and 1.0. Email and DeltaChat support PGP/MIME with local
-keys or Web Key Directory discovery. The USB `blink1` provider remains outside
-the pure Go build; see [the development runbook](PROCESS.md) for validation scope.
-
-## Installation
-
-### Pre-built Binaries
-
-Download the latest release for your platform from the [Releases page](https://github.com/unraid/apprise-go/releases).
-
-#### macOS (ARM64)
-```bash
-# Download and extract (replace VERSION with the latest version)
-curl -LO https://github.com/unraid/apprise-go/releases/download/vVERSION/apprise-go-darwin-arm64.zip
-unzip apprise-go-darwin-arm64.zip
-chmod +x apprise-go
-sudo mv apprise-go /usr/local/bin/
-```
-
-#### Linux (AMD64)
-```bash
-# Download and extract (replace VERSION with the latest version)
-curl -LO https://github.com/unraid/apprise-go/releases/download/vVERSION/apprise-go-linux-amd64
-chmod +x apprise-go-linux-amd64
-sudo mv apprise-go-linux-amd64 /usr/local/bin/apprise-go
-```
-
-#### Windows
-Download the `.exe` file from the [Releases page](https://github.com/unraid/apprise-go/releases) and add it to your PATH.
-
-### Build from Source
+## The API
 
 ```bash
-git clone https://github.com/unraid/apprise-go.git
-cd apprise-go
-go build -o apprise-go ./cmd/apprise
+docker run --rm -p 8000:8000 -e APPRISE_TOKEN=change-me-to-16-chars+ \
+  ghcr.io/core0-io/apprise-go-api:latest
+
+curl -H "Authorization: Bearer change-me-to-16-chars+" localhost:8000/notify \
+  -d '{"urls": ["ntfy://ntfy.sh/my-topic"], "title": "Disk almost full", "body": "93%"}'
 ```
 
-## Usage
+- `POST /notify`: Apprise URLs and a message, each URL sent to and reported on
+  separately. URLs are never stored or logged.
+- `POST /webhook`: one pre-rendered JSON payload (Slack attachments, a Teams
+  card) to one URL.
+- Email as `mailtos://` URLs to `/notify`, through the egress filter too, with
+  OAuth2 (`auth=oauth2`, SASL XOAUTH2) beside Apprise's own options.
+- **Egress filter.** Every outgoing connection is checked against the resolved
+  address, and private, loopback, link-local and metadata ranges are refused.
+- **Scheme classes.** At build time, static analysis classifies each plugin as
+  `http`, `socket`, `local` or `unknown`. Only plugins that send through the
+  filtered HTTP client are enabled by default.
+- **The image** is one static binary on Chainguard's `static` base, run as
+  nonroot. It has no shell, no libc and no Python. CI scans it with Trivy and
+  govulncheck, and each image carries an SBOM and provenance.
 
-### Library Usage
+The [service README](cmd/apprise-go-api/README.md) covers the configuration
+and security model.
+
+## The library and CLI
+
+The Go package and the `apprise` command (`cmd/apprise`) are upstream's, with
+the fixes in [PORTS.md](PORTS.md):
+
+```bash
+go build -o apprise ./cmd/apprise
+./apprise -t "Hello" -b "From apprise-go" "ntfy://ntfy.sh/my-topic"
+./apprise --details        # every supported service
+```
 
 ```go
-package main
-
-import (
-	"log"
-
-	apprise "github.com/unraid/apprise-go"
-)
-
-func main() {
-	client := apprise.New()
-	if err := client.Add("discord://webhook_id/webhook_token"); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := client.Send(
-		"Something happened!",
-		apprise.WithTitle("Alert"),
-		apprise.WithNotifyType(apprise.NotifyWarning),
-	); err != nil {
-		log.Fatal(err)
-	}
-}
+import "github.com/unraid/apprise-go"
 ```
 
-For one-off sends, use `apprise.Send(urls, body, options...)`.
+The module path is still `github.com/unraid/apprise-go`, so upstream merges
+apply cleanly. This fork is consumed as a whole repository, not with
+`go get`.
 
-### Basic Notification
+## Working on it
+
+| | |
+|---|---|
+| [PORTS.md](PORTS.md) | What this fork carries on top of upstream, and its history |
+| [PROCESS.md](PROCESS.md), [AGENTS.md](AGENTS.md) | Upstream's parity harness: environment, goldens, scripts |
 
 ```bash
-# Send a simple notification
-apprise -b "Hello from apprise!" "discord://webhook_id/webhook_token"
+go test ./...                              # parity tests skip without .venv
+go generate ./cmd/apprise-go-api/...       # after changing a provider
+docker build -t apprise-go-api:local .
 ```
 
-### Multiple Services
+To run the parity tests, clone `caronc/apprise` at the release in
+`internal/version/version.go` (`UpstreamVersion`) beside this repository as
+`../apprise`, then run `bash scripts/ci/setup_parity_env.sh` and
+`bash scripts/ci/run_parity_tests.sh`.
 
-```bash
-# Send to multiple services at once
-apprise -b "Multi-platform notification" "discord://..." "slack://..."
-```
+`master` is upstream's `main` with our changes on top, each its own commit
+with a conventional commit message. `main` holds the fork's earlier history,
+when it ported Apprise 2.4.0 itself; `master` merges it without its content,
+so its tags and changelog carry on.
 
-### With Title
+**Keeping up.** A weekly workflow opens an issue when upstream apprise-go has
+a newer release, to merge it into `master`, and another when Apprise does,
+which waits for upstream to port it. Dependency upgrades arrive as a weekly
+pull request.
 
-```bash
-# Add a title to your notification
-apprise -t "Alert" -b "Something happened!" "discord://..."
-```
+**Releases** are named after the Apprise release they are built on, with our
+own release number after it:
 
-### Schema and Service Information
+| Tag | Meaning |
+|---|---|
+| `2.4.0-1`, `2.4.0-2`, ... | our releases on Apprise 2.4.0 |
+| `2.5.0-1` | the first on Apprise 2.5.0, once upstream ports it (the number starts again) |
 
-```bash
-# Get full Apprise schema as JSON
-apprise --schema
+`create-new-release` (run by hand) works out the next tag. It commits
+CHANGELOG.md, creates a GitHub release and publishes the image as that tag,
+moving `2.4.0` and `2.4` to it, so `apprise-go-api:2.4.0` is always our
+newest release on Apprise 2.4.0. `master` publishes `latest`.
+`update-changelog` keeps the Unreleased section current weekly. The
+`v`-prefixed tags are upstream apprise-go's.
 
-# Print details about all supported services
-apprise --details
-```
+## Licence
 
-### Storage Support
-
-```bash
-# Store and reuse configurations
-apprise --storage-path /path/to/config -b "Using saved config"
-```
-
-### Configuration Files
-
-apprise-go supports Apprise-style TEXT and YAML configuration files. YAML tagged
-URLs should use the upstream mapping form where the URL has a trailing colon:
-
-```yaml
-version: 1
-groups:
-  now: my_now_pers
-urls:
-  - tgram://token_id/chat_id/?format=markdown&mdv=v1:
-      tag: my_now_pers
-```
-
-Do not put `tag` under a bare scalar URL; that is not valid YAML and will not be
-loaded as a tagged Apprise URL.
-
-## Releases
-
-### Latest Release
-
-The latest stable release can always be found on the [GitHub Releases page](https://github.com/unraid/apprise-go/releases/latest).
-
-### Release Assets
-
-Each release includes:
-- **Pre-built binaries** for multiple platforms:
-  - `apprise-go-darwin-amd64.zip` - macOS Intel (signed & notarized)
-  - `apprise-go-darwin-arm64.zip` - macOS Apple Silicon (signed & notarized)
-  - `apprise-go-linux-amd64` - Linux AMD64
-  - `apprise-go-linux-arm64` - Linux ARM64
-  - `apprise-go-linux-386` - Linux 32-bit
-  - `apprise-go-linux-armv7` - Linux ARMv7 (Raspberry Pi, etc.)
-  - `apprise-go-windows-amd64.exe` - Windows AMD64
-  - `apprise-go-windows-arm64.exe` - Windows ARM64
-  - `apprise-go-windows-386.exe` - Windows 32-bit
-  - `apprise-go-freebsd-amd64` - FreeBSD AMD64
-  - `apprise-go-freebsd-arm64` - FreeBSD ARM64
-- **Source code** (zip and tar.gz)
-- **SHA256 checksums** for verification
-
-### Versioning
-
-This project maintains its own semantic versioning independent of upstream Apprise. Compatibility with the upstream `caronc/apprise` project is tracked via `internal/version.UpstreamVersion`.
-
-### Changelog
-
-All notable changes are documented in [CHANGELOG.md](CHANGELOG.md). The changelog follows the [Keep a Changelog](https://keepachangelog.com/) format.
-
-### Release Process
-
-Releases are automated through GitHub Actions:
-1. Version bumps and changelog updates use [Knope](https://knope.tech/)
-2. The release workflow builds, signs (macOS), and notarizes (macOS) binaries
-3. Assets are automatically uploaded to GitHub Releases
-4. Upstream version parity is tracked via automated checks
-
-See [PROCESS.md](PROCESS.md) for detailed release procedures.
-
-## Project Structure
-
-```
-apprise-go/
-├── cmd/           # Command-line application
-├── internal/      # Internal Go packages
-├── assets/        # Default notification icons and themes
-├── dist/          # Build output directory
-├── scripts/       # Build and release scripts
-├── .github/       # GitHub Actions workflows
-├── CHANGELOG.md   # Version history and changes
-├── PROCESS.md     # Development and release processes
-├── AGENTS.md      # Agent configuration documentation
-└── README.md      # This file
-```
-
-## Attribution and License
-
-- **Upstream Apprise** is created by Chris Caron and licensed under the BSD 2-Clause License
-- **This project** reimplements Apprise behavior in Go and includes modifications
-- See [LICENSE](LICENSE) for the full license text
-- See [NOTICE.md](NOTICE.md) for additional attribution information
-
-## Contributing
-
-Contributions are welcome! Please see [PROCESS.md](PROCESS.md) for development guidelines and the release process.
-
-### Quick Start for Contributors
-
-```bash
-# Clone the repository
-git clone https://github.com/unraid/apprise-go.git
-cd apprise-go
-
-# Build the project
-go build -o apprise-go ./cmd/apprise
-
-# Run tests
-go test ./...
-```
-
-## Support
-
-- **Issues**: Report bugs or request features via [GitHub Issues](https://github.com/unraid/apprise-go/issues)
-- **Upstream Apprise**: For questions about the original Python project, see [caronc/apprise](https://github.com/caronc/apprise)
-
-## Related Projects
-
-- [caronc/apprise](https://github.com/caronc/apprise) - The original Python implementation
-- [caronc/apprise-api](https://github.com/caronc/apprise-api) - RESTful API for Apprise
-
----
-
-<div align="center">
-
-**Made with ❤️ by the developers of [Unraid](https://unraid.net)**
-
-[Learn more about Unraid OS](https://unraid.net)
-
-</div>
+BSD 2-Clause, as upstream: see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+The image carries both under `/usr/share/doc/apprise-go-api/`.
