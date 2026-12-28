@@ -103,7 +103,7 @@ func TestTargetFormatConversionCorpusAcrossWorkflowTargets(t *testing.T) {
 		},
 		{
 			name:   "discord markdown",
-			rawURL: "discord://123456/token?format=markdown",
+			rawURL: "discord://123456/token?format=markdown&fields=no",
 			assertBody: func(t *testing.T, converted string) {
 				t.Helper()
 				assertContainsAll(t, converted, "**Bold**", "```go")
