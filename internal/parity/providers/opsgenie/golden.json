@@ -162,5 +162,21 @@
         "url": "https://api.opsgenie.com/v2/alerts"
       }
     ]
+  },
+  {
+    "name": "upstream240-action-upper",
+    "requests": [
+      {
+        "body": "{\"source\": \"Apprise Notifications\", \"message\": \"title\", \"description\": \"body\", \"details\": {\"type\": \"info\"}, \"priority\": \"P3\", \"responders\": [{\"type\": \"user\", \"username\": \"user\"}]}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "GenieKey apikey",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.opsgenie.com/v2/alerts"
+      }
+    ]
   }
 ]

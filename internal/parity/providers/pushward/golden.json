@@ -62,5 +62,85 @@
         "url": "https://api.pushward.app/notifications"
       }
     ]
+  },
+  {
+    "name": "upstream240-ack",
+    "requests": [
+      {
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"time-sensitive\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-warning-128x128.png\", \"acknowledge\": {\"repeat_seconds\": 120, \"expire_seconds\": 600}}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer hlk_abc123",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pushward.app/notifications"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-ack-passive",
+    "requests": [
+      {
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"passive\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer hlk_abc123",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pushward.app/notifications"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-fields",
+    "requests": [
+      {
+        "body": "{\"title\": \"Apprise Notifications\", \"body\": \"body\", \"level\": \"active\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"url\": \"https://example.com/x\", \"subtitle\": \"sub\", \"thread_id\": \"thr\", \"collapse_id\": \"col\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer hlk_abc123",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pushward.app/notifications"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-snooze",
+    "requests": [
+      {
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"time-sensitive\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-failure-128x128.png\", \"snooze\": [5, 30, 120]}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer hlk_abc123",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pushward.app/notifications"
+      }
+    ]
+  },
+  {
+    "name": "upstream240-e2ee-off",
+    "requests": [
+      {
+        "body": "{\"title\": \"plain title\", \"body\": \"plain body\", \"level\": \"active\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer hlk_abc123",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pushward.app/notifications"
+      }
+    ]
   }
 ]

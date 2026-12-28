@@ -58,5 +58,20 @@
         "url": "https://streamlabs.com/api/v1.0/donations"
       }
     ]
+  },
+  {
+    "name": "upstream240-alert-type-upper",
+    "requests": [
+      {
+        "body": "access_token=0123456789abcdef0123456789abcdef01234567&type=donation&image_href=&sound_href=&message=title&user_message=body&duration=1000&special_text_color=",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://streamlabs.com/api/v1.0/alerts"
+      }
+    ]
   }
 ]

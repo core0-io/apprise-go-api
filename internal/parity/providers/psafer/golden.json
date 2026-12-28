@@ -98,5 +98,20 @@
         "url": "http://www.pushsafer.com/api"
       }
     ]
+  },
+  {
+    "name": "upstream240-priority",
+    "requests": [
+      {
+        "body": "t=title&m=body&i=25&c=%233AA3E3&d=device1&pr=2&k=privatekey",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://www.pushsafer.com/api"
+      }
+    ]
   }
 ]

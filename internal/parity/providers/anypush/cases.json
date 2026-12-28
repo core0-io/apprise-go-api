@@ -9,5 +9,12 @@
     "url": "anypush://placeholder?token=abcdefghijklmnopqrstuvw2&priority=urge&url=https%3A%2F%2Fexample.com%2Fdetails",
     "body": "New alert",
     "title": "Maintenance"
+  },
+  {
+    "body": "body",
+    "title": "",
+    "type": "info",
+    "name": "options",
+    "url": "anypush://?token=ABCDEFGHIJKLMNOPQRSTUVWX&priority=URG&url=https%3A%2F%2Fexample.com"
   }
 ]

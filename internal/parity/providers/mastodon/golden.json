@@ -202,5 +202,21 @@
         "url": "https://mastodon.local/api/v1/statuses"
       }
     ]
+  },
+  {
+    "name": "upstream240-cache",
+    "requests": [
+      {
+        "body": "{\"status\": \"title\\r\\nbody\", \"sensitive\": false}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://mastodon.local/api/v1/statuses"
+      }
+    ]
   }
 ]

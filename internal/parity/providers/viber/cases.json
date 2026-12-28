@@ -19,5 +19,12 @@
     "body": "body",
     "title": "title",
     "type": "warning"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-to-split",
+    "url": "viber://authtoken123?to=abc%3D%3D,def%3D%3D"
   }
 ]

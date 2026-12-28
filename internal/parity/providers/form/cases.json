@@ -32,5 +32,12 @@
     "attachments": [
       "%7Brepo%7D/internal/parity/fixtures/pixel.png"
     ]
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-path-token",
+    "url": "form://example.com?path=/custom/endpoint"
   }
 ]

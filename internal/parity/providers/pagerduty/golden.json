@@ -62,5 +62,21 @@
         "url": "https://events.pagerduty.com/v2/enqueue"
       }
     ]
+  },
+  {
+    "name": "upstream240-severity-upper",
+    "requests": [
+      {
+        "body": "{\"routing_key\": \"routingkey\", \"payload\": {\"summary\": \"title\\r\\nbody\", \"severity\": \"critical\", \"source\": \"source\", \"component\": \"component\"}, \"client\": \"Apprise\", \"event_action\": \"trigger\", \"images\": [{\"src\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"alt\": \"info\"}]}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Token token=apikey",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://events.pagerduty.com/v2/enqueue"
+      }
+    ]
   }
 ]

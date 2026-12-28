@@ -68,5 +68,12 @@
     "body": "<b>unchanged</b>",
     "title": "Title",
     "type": "info"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-path-token",
+    "url": "apprise://example.com/ABC123?method=json&path=/custom/notify"
   }
 ]

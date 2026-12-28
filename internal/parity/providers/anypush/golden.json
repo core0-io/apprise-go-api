@@ -30,5 +30,21 @@
         "url": "https://anypush.app/h/abcdefghijklmnopqrstuvw2"
       }
     ]
+  },
+  {
+    "name": "options",
+    "requests": [
+      {
+        "body": "{\"message\": \"body\", \"priority\": \"high\", \"url\": \"https://example.com\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "anypush-apprise/2.4.0"
+        },
+        "method": "POST",
+        "url": "https://anypush.app/h/abcdefghijklmnopqrstuvwx"
+      }
+    ]
   }
 ]

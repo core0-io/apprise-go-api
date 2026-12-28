@@ -28,5 +28,19 @@
     "url": "xmls://user:pass@example.com/notify?-key=value&-mode=sample",
     "body": "body",
     "title": "title"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-get-params",
+    "url": "xml://example.com/notify?-key=value&-other=2"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-path-token",
+    "url": "xml://example.com?path=/custom/endpoint"
   }
 ]

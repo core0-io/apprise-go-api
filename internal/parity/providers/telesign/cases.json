@@ -8,5 +8,19 @@
     "name": "sender-and-recipients",
     "url": "telesign://sample-customer@15551231234/15557654321?key=sample-key&type=otp&from=Ops",
     "body": "Server online"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "default",
+    "url": "telesign://cust123:apikey456@15551234567/15557654321"
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "options",
+    "url": "telesign://cust123@?key=k1&to=15551234567&from=Acme&type=otp"
   }
 ]

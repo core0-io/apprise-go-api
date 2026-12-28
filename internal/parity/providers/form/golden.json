@@ -60,5 +60,20 @@
         "url": "http://localhost/"
       }
     ]
+  },
+  {
+    "name": "upstream240-path-token",
+    "requests": [
+      {
+        "body": "version=1.0&title=title&message=body&type=info",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/"
+      }
+    ]
   }
 ]

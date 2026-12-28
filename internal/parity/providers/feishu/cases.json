@@ -20,5 +20,12 @@
     "title": "Report",
     "type": "warning",
     "body_format": "markdown"
+  },
+  {
+    "body": "**bold** and `code`",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-markdown",
+    "url": "feishu://TOKEN_123?format=markdown"
   }
 ]

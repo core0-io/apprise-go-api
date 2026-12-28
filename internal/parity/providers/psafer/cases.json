@@ -31,5 +31,12 @@
       "%7Brepo%7D/internal/parity/fixtures/notes.txt"
     ],
     "attachment_dropped": true
+  },
+  {
+    "body": "body",
+    "title": "title",
+    "type": "info",
+    "name": "upstream240-priority",
+    "url": "psafer://privatekey/device1?priority=2"
   }
 ]
