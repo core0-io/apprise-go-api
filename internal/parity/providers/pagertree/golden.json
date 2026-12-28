@@ -13,5 +13,20 @@
         "url": "https://api.pagertree.com/integration/int_abc12345"
       }
     ]
+  },
+  {
+    "name": "upstream240-upper",
+    "requests": [
+      {
+        "body": "{\"id\": \"00000000-0000-4000-8000-000000000000\", \"event_type\": \"create\", \"title\": \"title\", \"description\": \"body\", \"meta\": {}, \"tags\": [], \"urgency\": \"high\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.pagertree.com/integration/int_abc12345"
+      }
+    ]
   }
 ]
