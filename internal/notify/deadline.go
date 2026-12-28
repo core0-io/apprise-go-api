@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"syscall"
 	"time"
 )
 
@@ -21,8 +22,15 @@ func currentNotificationDeadline() time.Time {
 	defer currentHTTPOptionsMu.RUnlock()
 	return currentHTTPOptions.deadline
 }
+
+// DialControl, when set, checks every connection notificationDialer makes
+// (the mailto plugin's SMTP), as net.Dialer.Control: an error refuses the
+// address before connecting. An embedder sets it once, before sending, to
+// hold these dials to the same egress policy as its HTTP transport.
+var DialControl func(network, address string, c syscall.RawConn) error
+
 func notificationDialer() *net.Dialer {
-	return &net.Dialer{Timeout: defaultConnectTimeout, Deadline: currentNotificationDeadline()}
+	return &net.Dialer{Timeout: defaultConnectTimeout, Deadline: currentNotificationDeadline(), Control: DialControl}
 }
 
 type deadlineTransport struct {
