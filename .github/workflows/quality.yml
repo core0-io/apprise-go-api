@@ -9,7 +9,7 @@ on:
   # so this avoids double-running CI for every PR commit.
   push:
     branches:
-      - main
+      - master
   workflow_dispatch:
 
 permissions:
