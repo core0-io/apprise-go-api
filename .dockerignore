@@ -1,0 +1,8 @@
+.git
+.github
+.venv
+.gocache
+.tmp
+reports
+*.md
+!NOTICE.md

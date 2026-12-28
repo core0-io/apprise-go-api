@@ -1,0 +1,4 @@
+{
+  "_comment": "Overrides for internal/gen's classification of apprise-go schemes. Classes: http (egress-filtered, on by default), socket (own connections, must be named in APPRISE_SCHEMES), local (never), unknown (never). Each override needs a reason; go generate fails without one.",
+  "overrides": {}
+}
