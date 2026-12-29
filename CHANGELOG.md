@@ -1,8 +1,24 @@
 # Changelog
 
-## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-2...1a1d51be5ca2cbad433d67f2740c4787e6a3228f)
+## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-3...13231be2a5fa2161e41535afcc176259e2159045)
 
-## [2.4.0-2](https://github.com/core0-io/apprise-go-api/compare/2.4.0-1...2.4.0-2) - 2026-12-20
+## [2.4.0-3](https://github.com/core0-io/apprise-go-api/compare/2.4.0-2...2.4.0-3) - 2026-12-29
+
+### Features
+* **api:** apprise-go-api, an HTTP service over upstream's 2.4.0 port ([21af94f](https://github.com/core0-io/apprise-go-api/commit/21af94fe5f858334bada63f10536f3289bca34f5))
+* **notify:** mailto dials through DialControl; ?auth=oauth2 (XOAUTH2) ([93a40c0](https://github.com/core0-io/apprise-go-api/commit/93a40c0d6dbe0aa1edef39e219235b8da6215b5b))
+* **parity:** port Apprise 2.4.0 (#145) ([b2f75df](https://github.com/core0-io/apprise-go-api/commit/b2f75df4ba41934712deaa840de41a64bf05c84a))
+
+### Bug Fixes
+* **notify:** PagerTree urgency is lowercased (2.4.0) ([671e192](https://github.com/core0-io/apprise-go-api/commit/671e19274d59d4f52b4a685c5a1a8508661651d4))
+* **notify:** Discord and Fluxer embed fields, fences and mentions (2.4.0) ([dff9f2c](https://github.com/core0-io/apprise-go-api/commit/dff9f2ced6e9eca745b3ebc61706717224babe1b))
+* **deps:** update module github.com/decred/dcrd/dcrec/secp256k1/v4 to v4.4.1 (#148) ([1d832d5](https://github.com/core0-io/apprise-go-api/commit/1d832d5cc51ec18c273d53b9cb6bf14684c2253f))
+* **deps:** update module github.com/coder/websocket to v1.8.17 (#147) ([683227e](https://github.com/core0-io/apprise-go-api/commit/683227eaa2b2dad6b9e38f8dee2f94cab57e2748))
+
+### Documentation
+* master follows upstream's port; PORTS.md lists what is carried ([c251469](https://github.com/core0-io/apprise-go-api/commit/c2514691d65e08fe91c9928495f618a499e0edf4))
+
+## [2.4.0-2](https://github.com/core0-io/apprise-go-api/compare/2.4.0-1...2.4.0-2) - 2026-12-21
 
 ### ⚠ BREAKING CHANGES
 * **api:** drop the operator SMTP server; filter mailto through egress ([52bcb40](https://github.com/core0-io/apprise-go-api/commit/52bcb40bb492e27efe64509b59ec54cf6e9091b1))
