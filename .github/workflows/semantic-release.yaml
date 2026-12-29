@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: master
+          ref: main
           fetch-depth: 0
 
       - name: Tags
@@ -65,7 +65,7 @@ jobs:
           git add CHANGELOG.md
           git commit -m "changelog: update changelog for $NEW"
           git tag -f "$NEW"
-          git push origin master "refs/tags/$NEW"
+          git push origin main "refs/tags/$NEW"
           gh release create "$NEW" --title "$NEW" -F "$RUNNER_TEMP/RELEASE.md"
 
   image:

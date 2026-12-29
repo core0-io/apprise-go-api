@@ -97,7 +97,7 @@ jobs:
               const body = [
                 `Apprise **${latest}** is out; this library follows **${ours}**.`,
                 '',
-                'This fork does not port Apprise itself: `master` follows upstream apprise-go (unraid/apprise-go), which ports each Apprise release. Wait for its port; the "Merge upstream apprise-go" issue opens when it is released, and merging it closes this one.',
+                'This fork does not port Apprise itself: `main` follows upstream apprise-go (unraid/apprise-go), which ports each Apprise release. Wait for its port; the "Merge upstream apprise-go" issue opens when it is released, and merging it closes this one.',
                 '',
                 `Port here only when an Apprise change is needed before upstream releases it (a security fix in a plugin apprise-go-api enables, say): one provider at a time, with parity cases, recorded in \`PORTS.md\` so the next upstream merge can drop it once upstream covers it.`,
                 '',
@@ -125,7 +125,7 @@ jobs:
                 `git fetch upstream --tags && git merge ${up.tag_name}`,
                 '```',
                 '',
-                'Merge into `master`. Upstream owns the library: resolve conflicts in its favour, except for the fixes `PORTS.md` lists as carried on top of upstream. For each of those, keep ours while its parity cases fail on upstream\'s code and drop it once upstream covers it.',
+                'Merge into `main`. Upstream owns the library: resolve conflicts in its favour, except for the fixes `PORTS.md` lists as carried on top of upstream. For each of those, keep ours while its parity cases fail on upstream\'s code and drop it once upstream covers it.',
                 '',
                 'Then `go test ./...`, `bash scripts/ci/run_parity_tests.sh`, `go generate ./cmd/apprise-go-api/...` and **review the `schemes_gen.go` diff**: every new scheme is classified http (enabled by default, egress-filtered), socket, local or unknown; pin a wrong one in `cmd/apprise-go-api/policy.json` with a reason. Record the merge in `PORTS.md`.',
               ].join('\n');

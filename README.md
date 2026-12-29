@@ -84,13 +84,13 @@ To run the parity tests, clone `caronc/apprise` at the release in
 `../apprise`, then run `bash scripts/ci/setup_parity_env.sh` and
 `bash scripts/ci/run_parity_tests.sh`.
 
-`master` is upstream's `main` with our changes on top, each its own commit
-with a conventional commit message. `main` holds the fork's earlier history,
-when it ported Apprise 2.4.0 itself; `master` merges it without its content,
-so its tags and changelog carry on.
+`main` is upstream's `main` with our changes on top, each its own commit
+with a conventional commit message. The fork's earlier history, when it
+ported Apprise 2.4.0 itself (releases 2.4.0-1 and 2.4.0-2), is merged in
+without its content, so its tags and changelog carry on.
 
 **Keeping up.** A weekly workflow opens an issue when upstream apprise-go has
-a newer release, to merge it into `master`, and another when Apprise does,
+a newer release, to merge it into `main`, and another when Apprise does,
 which waits for upstream to port it. Dependency upgrades arrive as a weekly
 pull request.
 
@@ -105,7 +105,7 @@ own release number after it:
 `create-new-release` (run by hand) works out the next tag. It commits
 CHANGELOG.md, creates a GitHub release and publishes the image as that tag,
 moving `2.4.0` and `2.4` to it, so `apprise-go-api:2.4.0` is always our
-newest release on Apprise 2.4.0. `master` publishes `latest`.
+newest release on Apprise 2.4.0. `main` publishes `latest`.
 `update-changelog` keeps the Unreleased section current weekly. The
 `v`-prefixed tags are upstream apprise-go's.
 

@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: master
+          ref: main
           fetch-depth: 0
 
       - name: Update the changelog
@@ -32,4 +32,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md
-          git commit -m "changelog: update changelog" && git push origin master || true
+          git commit -m "changelog: update changelog" && git push origin main || true

@@ -2,19 +2,19 @@ name: apprise-go-api
 
 # Builds the apprise-go-api image (cmd/apprise-go-api): checks the generated
 # scheme table is current, runs the tests and govulncheck, builds the image,
-# scans it with Trivy and, on master only, pushes it if the scan is clean. Weekly
+# scans it with Trivy and, on main only, pushes it if the scan is clean. Weekly
 # too, so the Chainguard base's CA certificates and tzdata stay current.
 #
 # Images go to ghcr.io/<owner>/apprise-go-api:
 #
-#   master    latest and sha-<commit>; the version is `git describe` against
+#   main      latest and sha-<commit>; the version is `git describe` against
 #             the last release (2.4.0-1-3-gabc1234)
 #   release   the tag (2.4.0-2), and 2.4.0 and 2.4 moved to it; called by
 #             create-new-release with the new tag
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   schedule:
     - cron: "30 3 * * 1"
@@ -47,8 +47,8 @@ jobs:
       packages: write
     env:
       RELEASE: ${{ inputs.release }}
-      # master, or a release: the events that publish
-      PUBLISH: ${{ inputs.release != '' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/master') }}
+      # main, or a release: the events that publish
+      PUBLISH: ${{ inputs.release != '' || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
