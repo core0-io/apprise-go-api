@@ -23,6 +23,11 @@ Python, nonroot.
 }
 ```
 
+`urls` may also be one string of URLs separated by commas, semicolons or
+whitespace, as the Apprise API takes it (`"urls": "slack://…, mailtos://…"`);
+it is split only where another `scheme://` follows, so commas inside a URL
+stay in it.
+
 `type` is `info` (default), `success`, `warning` or `failure`; `format` is
 `text` (default), `markdown` or `html`. Unknown fields are refused --
 including attachments, which apprise-go fetches by URL.
@@ -40,6 +45,14 @@ reported on its own:
 200 when all were sent, 502 when any failed, 400 for a bad request (nothing
 sent), 401 without the token. `GET /schemes` (Bearer) lists what is enabled;
 `GET /health` needs no token.
+
+**Auth.** The token goes in `Authorization: Bearer <token>`, or as the
+password of HTTP Basic auth, any user name, for clients that take a URL but
+cannot set a header: `http://apprise:<token>@apprise-go-api:8000/notify`
+(Go's and most HTTP clients send that userinfo as a Basic header). Use https
+or a private network: Basic auth is only base64. `APPRISE_AUTH=none` turns
+auth off, as the Apprise API has none, for a service only its callers can
+reach; it logs a warning at startup.
 
 URLs are never stored or logged, and errors are redacted to scheme and host:
 receiver secrets stay with the caller.
@@ -71,7 +84,8 @@ is not listed in mailto's schema, which stays identical to Apprise's.
 
 | Variable | |
 |---|---|
-| `APPRISE_TOKEN` / `APPRISE_TOKEN_FILE` | Bearer token, required, ≥16 chars |
+| `APPRISE_TOKEN` / `APPRISE_TOKEN_FILE` | Bearer token, required, ≥16 chars (unless `APPRISE_AUTH=none`) |
+| `APPRISE_AUTH` | `token` (default) or `none`: no auth, and no token may be set |
 | `APPRISE_SCHEMES` | Comma-separated schemes to enable. Empty = every `http`-class scheme. `@http` stands for that set, so `@http,mailtos` adds SMTP |
 | `APPRISE_ALLOW_CIDRS` | Ranges exempt from the egress filter, e.g. an internal ntfy or SMTP relay |
 | `APPRISE_MAX_TARGETS` | URLs per request (default 20) |
