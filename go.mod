@@ -5,7 +5,7 @@ go 1.26.10
 toolchain go1.27.5
 
 require (
-	github.com/gomarkdown/markdown v0.0.0-20261228213232-bcd27444701f
+	github.com/gomarkdown/markdown v0.0.0-20261229232713-fd222c220a5d
 	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
 )
@@ -40,7 +40,7 @@ require (
 	github.com/puzpuzpuz/xsync/v3 v3.5.1 // indirect
 	github.com/templexxx/cpu v0.1.1 // indirect
 	github.com/templexxx/xhex v0.0.0-20260402074241-592c5e7ae28c // indirect
-	github.com/tidwall/gjson v1.22.2 // indirect
+	github.com/tidwall/gjson v1.22.3 // indirect
 	github.com/tidwall/match v1.2.3 // indirect
 	github.com/tidwall/pretty v1.4.0 // indirect
 	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 // indirect
