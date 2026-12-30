@@ -34,6 +34,7 @@ var version = "dev"
 type config struct {
 	listen     string
 	token      string
+	noAuth     bool
 	schemes    map[string]schemeClass
 	allow      []netip.Prefix
 	maxTargets int
@@ -52,8 +53,20 @@ func loadConfig(getenv func(string) string) (config, error) {
 		}
 		c.token = strings.TrimSpace(string(raw))
 	}
-	if len(c.token) < 16 {
-		return c, errors.New("APPRISE_TOKEN (or APPRISE_TOKEN_FILE) must be set, at least 16 characters")
+	switch mode := strings.ToLower(strings.TrimSpace(getenv("APPRISE_AUTH"))); mode {
+	case "", "token":
+		if len(c.token) < 16 {
+			return c, errors.New("APPRISE_TOKEN (or APPRISE_TOKEN_FILE) must be set, at least 16 characters")
+		}
+	case "none":
+		// No token: for a service only its callers can reach. A token set
+		// alongside would look like protection that is not there.
+		if c.token != "" {
+			return c, errors.New("APPRISE_AUTH=none: unset APPRISE_TOKEN and APPRISE_TOKEN_FILE")
+		}
+		c.noAuth = true
+	default:
+		return c, fmt.Errorf("APPRISE_AUTH: %q: want token or none", mode)
 	}
 	var err error
 	if c.schemes, err = enabledSchemes(getenv("APPRISE_SCHEMES")); err != nil {
@@ -92,7 +105,10 @@ func main() {
 	}
 	slog.Info("starting", "version", version, "listen", cfg.listen, "apprise_go", appriseGoVersion, "apprise", appriseVersion,
 		"schemes", len(cfg.schemes), "socket_schemes", strings.Join(socket, ","),
-		"allow_cidrs", len(cfg.allow))
+		"allow_cidrs", len(cfg.allow), "auth", map[bool]string{false: "token", true: "none"}[cfg.noAuth])
+	if cfg.noAuth {
+		slog.Warn("APPRISE_AUTH=none: /notify, /webhook and /schemes accept requests from anyone who can reach " + cfg.listen)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -151,10 +167,22 @@ func (s *server) routes() http.Handler {
 	return mux
 }
 
+// auth accepts the token as a Bearer token, or as the password of HTTP Basic
+// auth (any user name) for clients that cannot set a header but take a URL:
+// http://apprise:TOKEN@host:8000/notify. With APPRISE_AUTH=none it lets
+// everything through.
 func (s *server) auth(next http.Handler) http.Handler {
-	want := []byte("Bearer " + s.cfg.token)
+	if s.cfg.noAuth {
+		return next
+	}
+	want := []byte(s.cfg.token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got := []byte(r.Header.Get("Authorization"))
+		var got []byte
+		if b, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok {
+			got = []byte(b)
+		} else if _, pass, ok := r.BasicAuth(); ok {
+			got = []byte(pass)
+		}
 		if subtle.ConstantTimeCompare(got, want) != 1 {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			return
@@ -172,11 +200,11 @@ func (s *server) handleSchemes(w http.ResponseWriter, _ *http.Request) {
 }
 
 type notifyRequest struct {
-	URLs   []string `json:"urls"`
-	Title  string   `json:"title"`
-	Body   string   `json:"body"`
-	Type   string   `json:"type"`
-	Format string   `json:"format"`
+	URLs   urlList `json:"urls"`
+	Title  string  `json:"title"`
+	Body   string  `json:"body"`
+	Type   string  `json:"type"`
+	Format string  `json:"format"`
 }
 
 type targetResult struct {

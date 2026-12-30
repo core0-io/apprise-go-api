@@ -202,6 +202,83 @@ func TestAuth(t *testing.T) {
 	}
 }
 
+func TestAuthModes(t *testing.T) {
+	notify := func(h http.Handler, set func(*http.Request)) int {
+		raw, _ := json.Marshal(map[string]any{"urls": []string{"json://example.com"}, "body": "b"})
+		req := httptest.NewRequest("POST", "/notify", bytes.NewReader(raw))
+		set(req)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	sent := func(cfg config) http.Handler {
+		s := newServer(cfg)
+		s.deliver = func(string, string, ...apprise.Option) error { return nil }
+		return s.routes()
+	}
+
+	h := sent(testConfig(t, map[string]string{}))
+	for name, tc := range map[string]struct {
+		set  func(*http.Request)
+		want int
+	}{
+		"bearer":               {func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+testToken) }, http.StatusOK},
+		"basic, any user":      {func(r *http.Request) { r.SetBasicAuth("apprise", testToken) }, http.StatusOK},
+		"basic, no user":       {func(r *http.Request) { r.SetBasicAuth("", testToken) }, http.StatusOK},
+		"basic, token as user": {func(r *http.Request) { r.SetBasicAuth(testToken, "") }, http.StatusUnauthorized},
+		"basic, wrong":         {func(r *http.Request) { r.SetBasicAuth("apprise", "wrong-token-wrong-token") }, http.StatusUnauthorized},
+		"bearer, empty":        {func(r *http.Request) { r.Header.Set("Authorization", "Bearer ") }, http.StatusUnauthorized},
+		"none":                 {func(*http.Request) {}, http.StatusUnauthorized},
+	} {
+		if got := notify(h, tc.set); got != tc.want {
+			t.Errorf("%s: got %d, want %d", name, got, tc.want)
+		}
+	}
+
+	open := sent(testConfig(t, map[string]string{"APPRISE_AUTH": "none", "APPRISE_TOKEN": ""}))
+	if got := notify(open, func(*http.Request) {}); got != http.StatusOK {
+		t.Errorf("APPRISE_AUTH=none: got %d", got)
+	}
+	for name, env := range map[string]map[string]string{
+		"none with a token": {"APPRISE_AUTH": "none", "APPRISE_TOKEN": testToken},
+		"unknown mode":      {"APPRISE_AUTH": "basic", "APPRISE_TOKEN": testToken},
+		"token, none set":   {"APPRISE_AUTH": "token"},
+	} {
+		if _, err := loadConfig(func(k string) string { return env[k] }); err == nil {
+			t.Errorf("%s: should be refused", name)
+		}
+	}
+}
+
+func TestURLsAsString(t *testing.T) {
+	for in, want := range map[string][]string{
+		"json://a.com":                                         {"json://a.com"},
+		"json://a.com,json://b.com":                            {"json://a.com", "json://b.com"},
+		" json://a.com ;  json://b.com, ":                      {"json://a.com", "json://b.com"},
+		"json://a.com\njson://b.com":                           {"json://a.com", "json://b.com"},
+		"mailtos://u:p@x.com?to=a@x.com,b@x.com, json://b.com": {"mailtos://u:p@x.com?to=a@x.com,b@x.com", "json://b.com"},
+		"json://[::1]":                                         {"json://[::1]"},
+		"nonsense, more":                                       {"nonsense", "more"},
+		"":                                                     nil,
+	} {
+		if got := splitURLs(in); fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Errorf("splitURLs(%q) = %q, want %q", in, got, want)
+		}
+	}
+
+	// The Apprise API's stateless /notify request, as doco-cd sends it.
+	s := newServer(testConfig(t, map[string]string{}))
+	var got []string
+	s.deliver = func(u, _ string, _ ...apprise.Option) error { got = append(got, u); return nil }
+	body := map[string]any{"urls": "json://a.com,json://b.com", "title": "✅ Deployment completed", "body": "b", "type": "success"}
+	if code, out := post(t, s.routes(), testToken, body); code != http.StatusOK || len(got) != 2 {
+		t.Errorf("string urls: got %d %v, sent %q", code, out, got)
+	}
+	if code, _ := post(t, s.routes(), testToken, map[string]any{"urls": 42, "body": "b"}); code != http.StatusBadRequest {
+		t.Errorf("urls of the wrong type: got %d", code)
+	}
+}
+
 func TestRequestValidation(t *testing.T) {
 	s := newServer(testConfig(t, map[string]string{"APPRISE_MAX_TARGETS": "2"}))
 	s.deliver = func(string, string, ...apprise.Option) error { t.Error("nothing should be sent"); return nil }
