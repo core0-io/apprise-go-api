@@ -1,6 +1,17 @@
 # Changelog
 
-## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-3...13231be2a5fa2161e41535afcc176259e2159045)
+## [Unreleased](https://github.com/core0-io/apprise-go-api/compare/2.4.0-4...14a836b86423de3d8dc76cc2f38e3dd66c90f3fd)
+
+## [2.4.0-4](https://github.com/core0-io/apprise-go-api/compare/2.4.0-3...2.4.0-4) - 2026-12-30
+
+### Features
+* **api:** Basic auth, APPRISE_AUTH=none and urls as a string (#6) ([14a836b](https://github.com/core0-io/apprise-go-api/commit/14a836b86423de3d8dc76cc2f38e3dd66c90f3fd))
+
+### Bug Fixes
+* **notify:** check WxPusher acknowledgments before reporting success (#153) ([ca9015a](https://github.com/core0-io/apprise-go-api/commit/ca9015a7955afccc7d3b0e6c1f2af5edb26b1cc1))
+* **deps:** update github.com/gomarkdown/markdown digest to 2fb8428 (#134) ([05c59b5](https://github.com/core0-io/apprise-go-api/commit/05c59b53f9fb8548f25837d6dbeaa2c0e65bd2df))
+* **deps:** update fiatjaf.com/nostr digest to 8f05cbe (#150) ([d477343](https://github.com/core0-io/apprise-go-api/commit/d4773432404158ed435d342d1d225d76ea716274))
+* **deps:** update module golang.org/x/crypto to v0.62.0 (#135) ([c23465a](https://github.com/core0-io/apprise-go-api/commit/c23465accb812ad24ccad84a095ffdea8cf9a0ce))
 
 ## [2.4.0-3](https://github.com/core0-io/apprise-go-api/compare/2.4.0-2...2.4.0-3) - 2026-12-29
 
